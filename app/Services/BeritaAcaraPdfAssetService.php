@@ -12,14 +12,15 @@ class BeritaAcaraPdfAssetService
     public function enrich(array $data): array
     {
         $assets = [
-            'hsrLogo' => public_path('images/LOGO HSR.png'),
-            'isoLogo' => public_path('images/iso logo.png'),
-            'medimageLogo' => public_path('images/medimage logo.png'),
-            'medhisLogo' => public_path('images/medhis.png'),
-            'mediserLogo' => public_path('images/mediser logo.png'),
-            'conexaLogo' => public_path('images/conexa.png'),
-            'mksLogo' => public_path('images/mks logo.png'),
-            'watermark' => public_path('images/LOGO HSR.png'),
+            'hsrLogo' => public_path('images/kop2026/hsr-logo.png'),
+            'isoLogo' => public_path('images/kop2026/iso-3-logo.png'),
+            'medimageLogo' => public_path('images/kop2026/medimage-logo.png'),
+            'medhisLogo' => public_path('images/kop2026/medhis-logo.png'),
+            'mediserLogo' => public_path('images/kop2026/mediser-logo.png'),
+            'mksLogo' => public_path('images/kop2026/mks-logo.png'),
+            'uafLogo' => public_path('images/kop2026/uaf-logo.png'),
+            'iafLogo' => public_path('images/kop2026/iaf-logo.png'),
+            'watermark' => public_path('images/kop2026/hsr-logo.png'),
         ];
 
         foreach ($assets as $key => $path) {

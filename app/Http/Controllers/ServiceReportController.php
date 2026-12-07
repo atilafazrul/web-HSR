@@ -350,62 +350,12 @@ class ServiceReportController extends Controller
 
         $dompdf = new Dompdf($options);
 
-        // Encode logos to base64 for dompdf
-        $hsrLogoPath = public_path('images/LOGO HSR.png');
-        $isoLogoPath = public_path('images/iso logo.png');
-        $medimageLogoPath = public_path('images/medimage logo.png');
-        $mediserLogoPath = public_path('images/mediser logo.png');
-        $mksLogoPath = public_path('images/mks logo.png');
-
-        $hsrLogoBase64 = '';
-        $isoLogoBase64 = '';
-        $medimageLogoBase64 = '';
-        $mediserLogoBase64 = '';
-        $mksLogoBase64 = '';
-
-        if (file_exists($hsrLogoPath)) {
-            $hsrLogoData = base64_encode(file_get_contents($hsrLogoPath));
-            $hsrLogoBase64 = 'data:image/png;base64,' . $hsrLogoData;
-        }
-
-        if (file_exists($isoLogoPath)) {
-            $isoLogoData = base64_encode(file_get_contents($isoLogoPath));
-            $isoLogoBase64 = 'data:image/png;base64,' . $isoLogoData;
-        }
-
-        if (file_exists($medimageLogoPath)) {
-            $medimageLogoData = base64_encode(file_get_contents($medimageLogoPath));
-            $medimageLogoBase64 = 'data:image/png;base64,' . $medimageLogoData;
-        }
-
-        if (file_exists($mediserLogoPath)) {
-            $mediserLogoData = base64_encode(file_get_contents($mediserLogoPath));
-            $mediserLogoBase64 = 'data:image/png;base64,' . $mediserLogoData;
-        }
-
-        if (file_exists($mksLogoPath)) {
-            $mksLogoData = base64_encode(file_get_contents($mksLogoPath));
-            $mksLogoBase64 = 'data:image/png;base64,' . $mksLogoData;
-        }
-
-        // Watermark
-        $watermarkPath = public_path('images/LOGO HSR.png');
-        $watermarkBase64 = '';
-
-        if (file_exists($watermarkPath)) {
-            $watermarkData = base64_encode(file_get_contents($watermarkPath));
-            $watermarkBase64 = 'data:image/png;base64,' . $watermarkData;
-        }
-
-        $html = view('pdf.service-report', [
+        $data = app(\App\Services\BeritaAcaraPdfAssetService::class)->enrich([
             'report' => $report,
-            'hsrLogo' => $hsrLogoBase64,
-            'isoLogo' => $isoLogoBase64,
-            'medimageLogo' => $medimageLogoBase64,
-            'mediserLogo' => $mediserLogoBase64,
-            'mksLogo' => $mksLogoBase64,
-            'watermark' => $watermarkBase64,
-        ])->render();
+            'nomor_surat' => $report->report_no ?? null,
+        ]);
+
+        $html = view('pdf.service-report', $data)->render();
 
         $dompdf->loadHtml($html);
         $dompdf->setPaper('A4', 'portrait');

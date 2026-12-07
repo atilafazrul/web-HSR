@@ -29,8 +29,8 @@
         .bar-top-inner { width: 100%; height: 70px; }
         .bar-top-inner td { vertical-align: middle; padding: 8px 10px; }
 
-        .logo-hsr { height: 56px; width: auto; max-width: 240px; display: block; }
-        .logo-iso { height: 48px; width: auto; max-width: 52px; display: block; margin-left: auto; background: #fff; padding: 2px; }
+        .logo-hsr { height: 52px; width: 137px; max-width: none; display: block; }
+        .logo-iso { height: 42px; width: 132px; max-width: none; display: block; margin-left: auto; background: #fff; padding: 3px 5px; border-radius: 3px; }
 
         .header-body { width: 100%; margin-top: 10px; margin-bottom: 16px; }
         .header-body td { vertical-align: top; }
@@ -190,14 +190,14 @@
     <div class="bar-top">
         <table class="bar-top-inner">
             <tr>
-                <td style="width:78%;">
+                <td style="width:62%;">
                     @if(!empty($hsrLogo))
-                        <img src="{{ $hsrLogo }}" class="logo-hsr" alt="HSR">
+                        <img src="{{ $hsrLogo }}" class="logo-hsr" width="137" height="52" alt="HSR">
                     @endif
                 </td>
-                <td style="width:22%; text-align:right;">
+                <td style="width:38%; text-align:right;">
                     @if(!empty($isoLogo))
-                        <img src="{{ $isoLogo }}" class="logo-iso" alt="ISO">
+                        <img src="{{ $isoLogo }}" class="logo-iso" width="132" height="42" alt="ISO 45001, ISO 9001 & ISO 27001">
                     @endif
                 </td>
             </tr>
@@ -212,7 +212,7 @@
                     Jl. Raya pasar kemis Kp. Picung<br>
                     Rt004/005 Pasar kemis<br>
                     Kab.Tangerang, Banten 15560<br>
-                    08999-222-69<br>
+                    021-38962963 / 0899-9922-269<br>
                     www.pthsr.id<br>
                     halo@pthsr.id
                 </div>

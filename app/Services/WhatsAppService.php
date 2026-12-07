@@ -125,47 +125,60 @@ class WhatsAppService
 
     public function send(string $target, string $message): bool
     {
-        $provider = strtolower((string) config('whatsapp.provider', 'fonnte'));
+        $provider = strtolower(trim((string) config('whatsapp.provider', 'fonnte')));
 
-        if ($provider === 'fonnte') {
+        if (in_array($provider, ['', 'fonnte', 'fonte'], true)) {
             return $this->sendViaFonnte($target, $message);
         }
 
-        if (in_array($provider, ['meta', 'meta_cloud'], true)) {
-            return $this->sendViaMetaCloud($target, $message);
-        }
-
-        Log::warning('WhatsApp provider tidak dikenal.', ['provider' => $provider]);
+        Log::warning('WhatsApp provider tidak dikenal (gunakan fonnte).', ['provider' => $provider]);
 
         return false;
     }
 
     private function sendViaFonnte(string $target, string $message): bool
     {
-        $token = config('whatsapp.fonnte.token');
-        if (empty($token)) {
-            Log::warning('WHATSAPP_FONNTE_TOKEN belum diisi.');
+        $token = trim((string) config('whatsapp.fonnte.token'));
+        if ($token === '') {
+            Log::warning('WHATSAPP_FONNTE_TOKEN belum diisi di .env.');
 
             return false;
         }
 
-        try {
-            $response = Http::withHeaders([
-                'Authorization' => $token,
-            ])->asForm()->post(config('whatsapp.fonnte.endpoint'), [
-                'target' => $target,
-                'message' => $message,
-            ]);
+        $endpoint = trim((string) config('whatsapp.fonnte.endpoint', 'https://api.fonnte.com/send'));
+        $countryCode = trim((string) config('whatsapp.fonnte.country_code', '62')) ?: '62';
+        $timeout = max(5, (int) config('whatsapp.fonnte.timeout', 15));
 
-            if (!$response->successful()) {
+        try {
+            $response = Http::timeout($timeout)
+                ->withHeaders([
+                    'Authorization' => $token,
+                ])
+                ->asForm()
+                ->post($endpoint, [
+                    'target' => $target,
+                    'message' => $message,
+                    'countryCode' => $countryCode,
+                ]);
+
+            $payload = $response->json();
+            $apiOk = is_array($payload) ? (bool) ($payload['status'] ?? false) : $response->successful();
+
+            if (!$response->successful() || !$apiOk) {
                 Log::error('Gagal kirim WhatsApp Fonnte.', [
                     'target' => $target,
-                    'status' => $response->status(),
+                    'http_status' => $response->status(),
+                    'reason' => is_array($payload) ? ($payload['reason'] ?? $payload['detail'] ?? null) : null,
                     'body' => $response->body(),
                 ]);
 
                 return false;
             }
+
+            Log::info('WhatsApp Fonnte berhasil dikirim.', [
+                'target' => $target,
+                'detail' => is_array($payload) ? ($payload['detail'] ?? null) : null,
+            ]);
 
             return true;
         } catch (Throwable $e) {
@@ -176,96 +189,6 @@ class WhatsAppService
 
             return false;
         }
-    }
-
-    private function sendViaMetaCloud(string $target, string $message): bool
-    {
-        $token = trim((string) config('whatsapp.meta.token'));
-        $phoneNumberId = trim((string) config('whatsapp.meta.phone_number_id'));
-
-        if ($token === '') {
-            Log::warning('WHATSAPP_META_TOKEN belum diisi.');
-
-            return false;
-        }
-
-        if ($phoneNumberId === '') {
-            Log::warning('WHATSAPP_PHONE_NUMBER_ID belum diisi.');
-
-            return false;
-        }
-
-        $apiVersion = trim((string) config('whatsapp.meta.api_version', 'v21.0'));
-        $url = "https://graph.facebook.com/{$apiVersion}/{$phoneNumberId}/messages";
-        $bodyText = $this->formatMessageForMeta($message);
-
-        $recipients = array_values(array_filter(array_map(
-            static fn (string $part) => trim($part),
-            preg_split('/[\s,]+/', $target) ?: []
-        )));
-
-        if ($recipients === []) {
-            return false;
-        }
-
-        $allOk = true;
-
-        foreach ($recipients as $recipient) {
-            if (str_contains($recipient, '@g.us')) {
-                Log::warning('Meta Cloud API tidak mendukung grup WA — lewati target.', [
-                    'target' => $recipient,
-                ]);
-                $allOk = false;
-
-                continue;
-            }
-
-            $to = $this->normalizePhone($recipient);
-
-            try {
-                $response = Http::withToken($token)
-                    ->acceptJson()
-                    ->post($url, [
-                        'messaging_product' => 'whatsapp',
-                        'recipient_type' => 'individual',
-                        'to' => $to,
-                        'type' => 'text',
-                        'text' => [
-                            'preview_url' => false,
-                            'body' => $bodyText,
-                        ],
-                    ]);
-
-                if (!$response->successful()) {
-                    Log::error('Gagal kirim WhatsApp Meta Cloud API.', [
-                        'target' => $to,
-                        'status' => $response->status(),
-                        'body' => $response->body(),
-                    ]);
-                    $allOk = false;
-                } else {
-                    $payload = $response->json();
-                    Log::info('WhatsApp Meta API accepted.', [
-                        'target' => $to,
-                        'message_id' => $payload['messages'][0]['id'] ?? null,
-                    ]);
-                }
-            } catch (Throwable $e) {
-                Log::error('Error kirim WhatsApp Meta Cloud API.', [
-                    'target' => $to,
-                    'error' => $e->getMessage(),
-                ]);
-                $allOk = false;
-            }
-        }
-
-        return $allOk;
-    }
-
-    private function formatMessageForMeta(string $message): string
-    {
-        // Fonnte memakai *teks* untuk bold; Meta plain text — tetap kirim, asterisk opsional dibuang
-        return preg_replace('/\*([^*]+)\*/', '$1', $message) ?? $message;
     }
 
     /**

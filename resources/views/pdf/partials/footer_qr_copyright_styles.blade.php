@@ -1,21 +1,21 @@
-        /* QR + Copyright — kini menyatu di baris footer bareng logo partner */
-        .footer-qr-cell {
-            /* Sedikit lebih kecil dari kolom logo agar logo partner tidak kurus */
-            width: 11%;
+        /* QR + Copyright — berada di baris ke-2 kolom kiri footer Kop Surat 2026 */
+        .footer-qr-wrap {
+            display: inline-block;
             text-align: center;
             vertical-align: middle;
         }
 
         .footer-qr {
-            height: 34px;
-            width: 34px;
+            height: 28px;
+            width: 28px;
             display: block;
-            margin: 0 auto 2px auto;
+            margin: 0 auto 1px auto;
         }
 
         .footer-copyright-text {
-            font-size: 6pt;
+            font-size: 5.5pt;
             font-family: "Calibri", sans-serif;
             color: #333;
             white-space: nowrap;
+            line-height: 1;
         }

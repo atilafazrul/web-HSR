@@ -51,13 +51,9 @@
             line-height: 107%;
         }
 
-        @page WordSection1 {
+        @page {
             size: 595.3pt 841.9pt;
-            margin: 0.35in 20pt 1.05in 20pt;
-        }
-
-        div.WordSection1 {
-            page: WordSection1;
+            margin: 0.28in 20pt 1.22in 20pt;
         }
 
         @include('pdf.partials.footer_partner_logos_styles')
@@ -301,38 +297,7 @@
 
     </div>
 
-    <div class="footer">
-        <table class="footer-table">
-            <tr>
-                @include('pdf.partials.footer_qr_copyright')
-                <td class="footer-cell">
-                    @if(isset($medimageLogo) && $medimageLogo != '')
-                        <img src="{{ $medimageLogo }}" class="footer-logo">
-                    @endif
-                </td>
-                <td class="footer-cell">
-                    @if(isset($medhisLogo) && $medhisLogo != '')
-                        <img src="{{ $medhisLogo }}" class="footer-logo">
-                    @endif
-                </td>
-                <td class="footer-cell">
-                    @if(isset($mediserLogo) && $mediserLogo != '')
-                        <img src="{{ $mediserLogo }}" class="footer-logo">
-                    @endif
-                </td>
-                <td class="footer-cell">
-                    @if(isset($conexaLogo) && $conexaLogo != '')
-                        <img src="{{ $conexaLogo }}" class="footer-logo">
-                    @endif
-                </td>
-                <td class="footer-cell">
-                    @if(isset($mksLogo) && $mksLogo != '')
-                        <img src="{{ $mksLogo }}" class="footer-logo">
-                    @endif
-                </td>
-            </tr>
-        </table>
-    </div>
+    @include('pdf.partials.footer_kop_block')
 
 </body>
 

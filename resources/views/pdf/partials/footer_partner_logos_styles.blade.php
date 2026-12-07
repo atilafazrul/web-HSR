@@ -1,10 +1,10 @@
-        /* FOOTER - QR + Partner logos, satu baris rapi di bagian bawah */
+        /* FOOTER KOP SURAT HSR NEW 2026 (2 baris: 4 produk + UAF & IAF + QR) */
         .footer {
             position: fixed;
-            /* Slightly lower so it sits closer to page edge */
-            bottom: -6px;
+            bottom: -84px;
             left: 20pt;
             right: 20pt;
+            height: 78px;
             text-align: center;
             padding-top: 0;
         }
@@ -12,22 +12,68 @@
         .footer-table {
             width: 100%;
             border-collapse: collapse;
-            /* Kolom otomatis terbagi rata, baik 5 kolom (logo saja) atau 6 (QR + logo) */
             table-layout: fixed;
-        }
-
-        .footer-logo {
-            /* Skala proporsional: batasi tinggi & lebar, jangan pernah gepeng/kurus */
-            max-height: 42px;
-            max-width: 100%;
-            width: auto;
-            height: auto;
-            display: block;
-            margin: 0 auto;
         }
 
         .footer-cell {
             text-align: center;
             vertical-align: middle;
-            padding: 0 3px;
+            padding: 2px 4px;
+            border: none;
+        }
+
+        .footer-cell-row2 {
+            text-align: center;
+            vertical-align: middle;
+            padding: 4px 4px 0 4px;
+            border: none;
+        }
+
+        /* Aspect-ratio locked dimensions for Dompdf crisp rendering */
+        .footer-logo-medimage {
+            width: 101px;
+            height: 32px;
+            border: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .footer-logo-medhis {
+            width: 78px;
+            height: 36px;
+            border: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .footer-logo-mediser {
+            width: 85px;
+            height: 36px;
+            border: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .footer-logo-mks {
+            width: 91px;
+            height: 34px;
+            border: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .footer-logo-uaf {
+            width: 63px;
+            height: 30px;
+            border: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .footer-logo-iaf {
+            width: 52px;
+            height: 33px;
+            border: 0;
+            display: inline-block;
+            vertical-align: middle;
         }

@@ -6,7 +6,7 @@
     <style>
         @page {
             size: 595.3pt 841.9pt;
-            margin: 0.28in 20pt 0.75in 20pt;
+            margin: 0.28in 20pt 1.22in 20pt;
         }
 
         body {
@@ -14,8 +14,6 @@
             font-size: 10.5pt;
             color: #000;
             line-height: 1.3;
-            /* Reserve space so content never overlaps fixed footer (QR + partner logos) */
-            padding-bottom: 45px;
         }
 
         p {
@@ -129,10 +127,6 @@
         }
 
         @include('pdf.partials.footer_partner_logos_styles')
-        /* SPH: lower partner logos a bit more (match other letters) */
-        .footer {
-            bottom: -34px !important;
-        }
 
         .watermark {
             position: fixed;
@@ -487,28 +481,7 @@
         </table>
     @endif
 
-    <div class="footer">
-        <table class="footer-table">
-            <tr>
-                @include('pdf.partials.footer_qr_copyright')
-                <td class="footer-cell">
-                    @if(!empty($medimageLogo))<img src="{{ $medimageLogo }}" class="footer-logo" alt="">@endif
-                </td>
-                <td class="footer-cell">
-                    @if(!empty($medhisLogo))<img src="{{ $medhisLogo }}" class="footer-logo" alt="">@endif
-                </td>
-                <td class="footer-cell">
-                    @if(!empty($mediserLogo))<img src="{{ $mediserLogo }}" class="footer-logo" alt="">@endif
-                </td>
-                <td class="footer-cell">
-                    @if(!empty($conexaLogo))<img src="{{ $conexaLogo }}" class="footer-logo" alt="">@endif
-                </td>
-                <td class="footer-cell">
-                    @if(!empty($mksLogo))<img src="{{ $mksLogo }}" class="footer-logo" alt="">@endif
-                </td>
-            </tr>
-        </table>
-    </div>
+    @include('pdf.partials.footer_kop_block')
 </body>
 
 </html>

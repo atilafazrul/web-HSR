@@ -5,7 +5,7 @@ return [
 
     'provider' => env('WHATSAPP_PROVIDER', 'fonnte'),
 
-    // Meta Cloud API: hanya nomor individu (62...), bukan grup @g.us
+    // Nomor fallback admin (bisa 08... / 628... atau ID grup WhatsApp ...@g.us di Fonnte)
     'admin_phone' => env('WHATSAPP_ADMIN_PHONE'),
 
     // Fallback umum jika target khusus belum diisi.
@@ -67,6 +67,14 @@ return [
             'trim',
             explode(',', (string) env('WHATSAPP_LEADERS_SIPLAH', ''))
         ))),
+        'logistik' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('WHATSAPP_LEADERS_LOGISTIK', ''))
+        ))),
+        'purchasing' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('WHATSAPP_LEADERS_PURCHASING', ''))
+        ))),
     ],
 
     'division_leader_phones' => [
@@ -75,17 +83,14 @@ return [
         'sales' => env('WHATSAPP_LEADERS_SALES_PHONES', ''),
         'kontraktor' => env('WHATSAPP_LEADERS_KONTRAKTOR_PHONES', ''),
         'siplah' => env('WHATSAPP_LEADERS_SIPLAH_PHONES', ''),
+        'logistik' => env('WHATSAPP_LEADERS_LOGISTIK_PHONES', ''),
+        'purchasing' => env('WHATSAPP_LEADERS_PURCHASING_PHONES', ''),
     ],
 
     'fonnte' => [
-        'token' => env('WHATSAPP_FONNTE_TOKEN'),
+        'token' => env('WHATSAPP_FONNTE_TOKEN', env('FONNTE_TOKEN')),
         'endpoint' => env('WHATSAPP_FONNTE_ENDPOINT', 'https://api.fonnte.com/send'),
-    ],
-
-    'meta' => [
-        'token' => env('WHATSAPP_META_TOKEN'),
-        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
-        'business_account_id' => env('WHATSAPP_BUSINESS_ACCOUNT_ID'),
-        'api_version' => env('WHATSAPP_META_API_VERSION', 'v21.0'),
+        'country_code' => env('WHATSAPP_FONNTE_COUNTRY_CODE', '62'),
+        'timeout' => (int) env('WHATSAPP_FONNTE_TIMEOUT', 15),
     ],
 ];

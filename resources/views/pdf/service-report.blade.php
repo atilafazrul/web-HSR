@@ -5,29 +5,27 @@
     <meta charset="utf-8">
     <style>
         @page {
-            margin: 12mm 20mm 25mm 20mm;
+            size: 595.3pt 841.9pt;
+            margin: 0.28in 20pt 1.22in 20pt;
         }
 
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
 
         body {
+            margin: 0;
+            padding: 0;
             font-family: 'Times New Roman', Times, serif;
             font-size: 11px;
             color: #000;
             line-height: 1.3;
-            position: relative;
-            min-height: 100%;
         }
 
-        /* Container untuk seluruh konten dengan margin */
+        /* Container untuk seluruh konten */
         .page-container {
             position: relative;
-            min-height: 200mm;
-            padding: 0 8mm 5mm 8mm;
+            padding: 0;
         }
 
         table {
@@ -40,14 +38,6 @@
         }
 
         /* HEADER SECTION */
-        .header-table {
-            width: 100%;
-            margin-top: 0;
-            border-bottom: 2px solid #000;
-            margin-bottom: 5px;
-            padding-bottom: 5px;
-        }
-
         @include('pdf.partials.header_logo_styles')
 
         /* SERVICE REPORT TITLE */
@@ -172,43 +162,8 @@
             padding: 8px;
         }
 
-        /* FIXED FOOTER */
-        .footer-fixed {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            width: 100%;
-            background: white;
-            padding: 8mm 0;
-            z-index: 1000;
-        }
-
-        .footer-table {
-            width: 100%;
-            margin: 0 auto;
-            padding: 0;
-            border: none;
-            border-collapse: collapse;
-        }
-
-        .footer-table tr {
-            border: none;
-        }
-
-        .footer-table td {
-            text-align: center;
-            vertical-align: middle;
-            padding: 5px;
-            border: none;
-        }
-
-        .footer-logo-img {
-            height: 35px;
-            width: auto;
-            max-width: 100%;
-            object-fit: contain;
-        }
+        @include('pdf.partials.footer_partner_logos_styles')
+        @include('pdf.partials.footer_qr_copyright_styles')
 
         .watermark {
             position: fixed;
@@ -412,28 +367,8 @@
         </table>
     </div>
 
-    <!-- FIXED FOOTER -->
-    <div class="footer-fixed">
-        <table class="footer-table" border="0" cellpadding="0" cellspacing="0">
-            <tr>
-                <td style="width: 33.33%; text-align: center;" align="center" valign="middle">
-                    @if(isset($medimageLogo) && $medimageLogo != '')
-                        <img src="{{ $medimageLogo }}" class="footer-logo-img">
-                    @endif
-                </td>
-                <td style="width: 33.33%; text-align: center;" align="center" valign="middle">
-                    @if(isset($mediserLogo) && $mediserLogo != '')
-                        <img src="{{ $mediserLogo }}" class="footer-logo-img">
-                    @endif
-                </td>
-                <td style="width: 33.33%; text-align: center;" align="center" valign="middle">
-                    @if(isset($mksLogo) && $mksLogo != '')
-                        <img src="{{ $mksLogo }}" class="footer-logo-img">
-                    @endif
-                </td>
-            </tr>
-        </table>
-    </div>
+    <!-- FOOTER KOP SURAT HSR NEW 2026 -->
+    @include('pdf.partials.footer_kop_block')
 
 </body>
 

@@ -5,7 +5,7 @@
     <style>
         @page {
             size: 595.3pt 841.9pt;
-            margin: 0.35in 20pt 0.9in 20pt;
+            margin: 0.3in 20pt 1.22in 20pt;
         }
 
         body {
@@ -13,7 +13,6 @@
             font-size: 11pt;
             color: #000;
             line-height: 1.35;
-            padding-bottom: 40px;
         }
 
         p { margin: 0 0 6pt 0; }
@@ -171,7 +170,6 @@
         }
 
         @include('pdf.partials.footer_partner_logos_styles')
-        .footer { bottom: -28px !important; }
 
         @include('pdf.partials.footer_qr_copyright_styles')
     </style>
@@ -291,17 +289,6 @@
         <div><strong><u>{{ $nama_penandatangan ?? 'Syahrul Roji' }}</u></strong></div>
     </div>
 
-    <div class="footer">
-        <table class="footer-table">
-            <tr>
-                @include('pdf.partials.footer_qr_copyright')
-                <td class="footer-cell">@if(!empty($medimageLogo))<img src="{{ $medimageLogo }}" class="footer-logo" alt="">@endif</td>
-                <td class="footer-cell">@if(!empty($medhisLogo))<img src="{{ $medhisLogo }}" class="footer-logo" alt="">@endif</td>
-                <td class="footer-cell">@if(!empty($mediserLogo))<img src="{{ $mediserLogo }}" class="footer-logo" alt="">@endif</td>
-                <td class="footer-cell">@if(!empty($conexaLogo))<img src="{{ $conexaLogo }}" class="footer-logo" alt="">@endif</td>
-                <td class="footer-cell">@if(!empty($mksLogo))<img src="{{ $mksLogo }}" class="footer-logo" alt="">@endif</td>
-            </tr>
-        </table>
-    </div>
+    @include('pdf.partials.footer_kop_block')
 </body>
 </html>

@@ -224,12 +224,31 @@ class WhatsAppRecipientResolver
         $out = [];
 
         foreach ($phones as $phone) {
-            $digits = preg_replace('/\D+/', '', (string) $phone) ?? '';
-            if ($digits === '' || isset($seen[$digits])) {
+            $trimmed = trim((string) $phone);
+            if ($trimmed === '') {
                 continue;
             }
-            $seen[$digits] = true;
-            $out[] = trim((string) $phone);
+
+            if (str_contains($trimmed, '@g.us')) {
+                $key = strtolower($trimmed);
+            } else {
+                $digits = preg_replace('/\D+/', '', $trimmed) ?? '';
+                if ($digits === '') {
+                    continue;
+                }
+                if (str_starts_with($digits, '0')) {
+                    $digits = '62' . substr($digits, 1);
+                } elseif (!str_starts_with($digits, '62')) {
+                    $digits = '62' . $digits;
+                }
+                $key = $digits;
+            }
+
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $out[] = $trimmed;
         }
 
         return $out;
