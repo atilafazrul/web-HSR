@@ -224,7 +224,7 @@ class DivisiController extends Controller
 
         $reservedSlugs = [
             'dashboard', 'karyawan', 'rekap-akun', 'cuti-approval', 'cuti',
-            'activity-log', 'berita-acara', 'projek-kerja', 'profile', 'settings',
+            'activity-log', 'berita-acara', 'projek-kerja', 'profile', 'settings', 'biaya-luar-projek',
         ];
 
         if ($slug === '' || in_array($slug, $reservedSlugs, true)) {
@@ -429,7 +429,7 @@ class DivisiController extends Controller
 
         $reservedSlugs = [
             'dashboard', 'karyawan', 'rekap-akun', 'cuti-approval', 'cuti',
-            'activity-log', 'berita-acara', 'projek-kerja', 'profile', 'settings',
+            'activity-log', 'berita-acara', 'projek-kerja', 'profile', 'settings', 'biaya-luar-projek',
         ];
         if (in_array($newSlug, $reservedSlugs, true)) {
             return response()->json([

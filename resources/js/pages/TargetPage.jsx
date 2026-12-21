@@ -39,13 +39,13 @@ const formatRupiah = (value) => {
   }).format(n);
 };
 
-/** Format Rupiah ringkas: 101000000 -> "Rp 101 Jt", 1500000000 -> "Rp 1,5 M" */
+/** Format Rupiah ringkas: 101000000 -> "Rp 101 Jt", 1500000000 -> "Rp 1,50 M" */
 const formatRupiahCompact = (value) => {
   const n = Number(value) || 0;
   const abs = Math.abs(n);
   const sign = n < 0 ? "-" : "";
   if (abs >= 1_000_000_000) {
-    return `${sign}Rp ${(abs / 1_000_000_000).toFixed(abs >= 10_000_000_000 ? 0 : 1).replace(".", ",")} M`;
+    return `${sign}Rp ${(abs / 1_000_000_000).toFixed(2).replace(".", ",")} M`;
   }
   if (abs >= 1_000_000) {
     return `${sign}Rp ${(abs / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1).replace(".", ",")} Jt`;
@@ -57,6 +57,8 @@ const formatRupiahCompact = (value) => {
 };
 
 const PROJECTS_PER_VIEW = 5;
+/** Nama kelompok dari API untuk biaya luar projek yang divisinya kosong */
+const TANPA_DIVISI = "Tanpa Divisi";
 const PROFIT_CHART_SIZE = 180;
 
 const formatTanggal = (d, locale = "id-ID") => {
@@ -182,11 +184,10 @@ export default function TargetPage() {
     fetchData();
   }, []);
 
-  const fetchBiayaLuarProjek = async (divisiFilter = "") => {
+  const fetchBiayaLuarProjek = async () => {
     setBiayaLuarLoading(true);
     try {
-      const params = divisiFilter ? { divisi: divisiFilter } : {};
-      const res = await api.get("/dashboard-biaya/summary-per-divisi", { params });
+      const res = await api.get("/dashboard-biaya/summary-per-divisi");
       setBiayaLuarProjek(res.data?.data || { by_divisi: [], grand_total: 0 });
     } catch (err) {
       console.error(err);
@@ -197,8 +198,8 @@ export default function TargetPage() {
   };
 
   useEffect(() => {
-    fetchBiayaLuarProjek(filterDivisi);
-  }, [filterDivisi]);
+    fetchBiayaLuarProjek();
+  }, []);
 
   /* ================= HANDLERS ================= */
   const handlePoNominalChange = (id, index, raw) => {
@@ -345,25 +346,55 @@ export default function TargetPage() {
     });
   }, [projek, search, filterStatus, filterDivisi]);
 
+  const biayaLuarTampil = useMemo(() => {
+    const rows = Array.isArray(biayaLuarProjek?.by_divisi) ? biayaLuarProjek.by_divisi : [];
+    const sumTotal = (list) => list.reduce((s, row) => s + (Number(row.total) || 0), 0);
+    if (!filterDivisi) {
+      return { by_divisi: rows, grand_total: sumTotal(rows), tanpa_divisi: 0 };
+    }
+    const key = filterDivisi.trim().toLowerCase();
+    const matched = rows.filter((row) => String(row.divisi || "").trim().toLowerCase() === key);
+    return {
+      by_divisi: matched,
+      grand_total: sumTotal(matched),
+      tanpa_divisi: sumTotal(rows.filter((row) => row.divisi === TANPA_DIVISI)),
+    };
+  }, [biayaLuarProjek, filterDivisi]);
+
+  // Biaya luar projek tidak punya status/nama projek, jadi tidak bisa ikut disaring.
+  // Saat filter itu aktif, margin dihitung dari projek yang tampil saja (tanpa biaya luar).
+  const hanyaProjek = search.trim() !== "" || filterStatus !== "";
+
   // Summary ikut filter aktif supaya total mencerminkan apa yang ditampilkan
   const summary = useMemo(() => {
     const list = filtered;
     const totalPO = list.reduce((s, p) => s + (Number(p.nominal_po) || 0), 0);
     const totalBiaya = list.reduce((s, p) => s + (Number(p.total_biaya) || 0), 0);
-    const totalBiayaLuar = Number(biayaLuarProjek?.grand_total) || 0;
+    const totalBiayaLuar = hanyaProjek ? 0 : biayaLuarTampil.grand_total;
     const totalBiayaGabungan = totalBiaya + totalBiayaLuar;
     const totalProfit = totalPO - totalBiayaGabungan;
     const margin = totalPO > 0 ? (totalProfit / totalPO) * 100 : 0;
+
+    // Margin projek: hanya projek yang sudah punya PO, tanpa biaya luar projek
+    const tanpaPo = list.filter((p) => !(Number(p.nominal_po) > 0) && Number(p.total_biaya) > 0);
+    const biayaTanpaPo = tanpaPo.reduce((s, p) => s + Number(p.total_biaya), 0);
+    const profitProjek = totalPO - (totalBiaya - biayaTanpaPo);
+    const marginProjek = totalPO > 0 ? (profitProjek / totalPO) * 100 : 0;
     return {
+      profitProjek,
+      marginProjek,
+      biayaTanpaPo,
+      jumlahTanpaPo: tanpaPo.length,
       totalPO,
       totalBiaya,
       totalBiayaLuar,
       totalBiayaGabungan,
       totalProfit,
       margin,
+      hanyaProjek,
       count: list.length,
     };
-  }, [filtered, biayaLuarProjek?.grand_total]);
+  }, [filtered, biayaLuarTampil, hanyaProjek]);
 
   const statusOptions = useMemo(() => {
     const set = new Set();
@@ -476,9 +507,10 @@ export default function TargetPage() {
             />
           </div>
           <OutsideProjectBiayaCard
-            data={biayaLuarProjek}
+            data={biayaLuarTampil}
             loading={biayaLuarLoading}
             filterDivisi={filterDivisi}
+            hanyaProjek={hanyaProjek}
             tr={tr}
           />
         </div>
@@ -660,8 +692,8 @@ export default function TargetPage() {
             )}
 
             <div className="border-t-2 border-slate-200 bg-slate-50/60 px-4 py-4 sm:px-5">
-              <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                <div className="col-span-2 sm:col-span-1">
+              <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-5">
+                <div className="col-span-2 sm:col-span-3 lg:col-span-1">
                   <p className="text-xs font-semibold text-slate-800">
                     {tr("Total", "Total")}{" "}
                     <span className="font-normal text-slate-500">
@@ -678,7 +710,17 @@ export default function TargetPage() {
                   <p className="font-bold tabular-nums text-slate-800">{formatRupiah(summary.totalBiaya)}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wide text-slate-500">{tr("Profit / Margin", "Profit / Margin")}</p>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-500">{tr("Biaya Luar Projek", "Off-Project Cost")}</p>
+                  <p className="font-bold tabular-nums text-slate-800">
+                    {hanyaProjek ? tr("Tidak dihitung", "Not counted") : formatRupiah(summary.totalBiayaLuar)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-slate-500">
+                    {hanyaProjek
+                      ? tr("Profit / Margin Hasil Filter", "Filtered Profit / Margin")
+                      : tr("Profit / Margin Bersih", "Net Profit / Margin")}
+                  </p>
                   <div className="mt-0.5 flex flex-wrap items-center gap-2">
                     <ProfitText profit={summary.totalProfit} hasPo={summary.totalPO > 0} />
                     <MarginPill margin={summary.margin} hasPo={summary.totalPO > 0} />
@@ -931,9 +973,10 @@ const SummaryCard = ({ label, value, accent, glow, badge, icon: Icon, hint }) =>
   </div>
 );
 
-const OutsideProjectBiayaCard = ({ data, loading, filterDivisi, tr }) => {
+const OutsideProjectBiayaCard = ({ data, loading, filterDivisi, hanyaProjek, tr }) => {
   const rows = Array.isArray(data?.by_divisi) ? data.by_divisi : [];
   const grandTotal = Number(data?.grand_total) || 0;
+  const tanpaDivisi = Number(data?.tanpa_divisi) || 0;
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-white to-slate-50/90 p-3 sm:p-4 shadow-sm h-full">
@@ -991,6 +1034,22 @@ const OutsideProjectBiayaCard = ({ data, loading, filterDivisi, tr }) => {
             {loading ? "—" : formatRupiahCompact(grandTotal)}
           </span>
         </div>
+        {!loading && hanyaProjek ? (
+          <p className="mt-2 text-[10px] leading-snug text-amber-700">
+            {tr(
+              "Tidak dihitung ke margin selama filter status atau pencarian aktif.",
+              "Not counted in the margin while a status filter or search is active."
+            )}
+          </p>
+        ) : null}
+        {!loading && tanpaDivisi > 0 ? (
+          <p className="mt-2 text-[10px] leading-snug text-amber-700" title={formatRupiah(tanpaDivisi)}>
+            {tr(
+              `${formatRupiahCompact(tanpaDivisi)} biaya tanpa divisi tidak termasuk di sini.`,
+              `${formatRupiahCompact(tanpaDivisi)} of costs without a division are not included here.`
+            )}
+          </p>
+        ) : null}
       </div>
     </div>
   );
@@ -1000,7 +1059,9 @@ const OutsideProjectBiayaCard = ({ data, loading, filterDivisi, tr }) => {
  * PROFIT PANEL - combines Total Profit + Margin Profit + donut chart
  * ============================================================ */
 const ProfitPanel = ({ summary, tr }) => {
-  const { totalPO, totalBiaya, totalBiayaLuar, totalBiayaGabungan, totalProfit, margin } = summary;
+  const { totalPO, totalBiaya, totalBiayaLuar, totalBiayaGabungan, totalProfit, margin, hanyaProjek } = summary;
+  const { profitProjek, marginProjek, biayaTanpaPo, jumlahTanpaPo } = summary;
+  const marginLabel = hanyaProjek ? tr("Margin Hasil Filter", "Filtered Margin") : tr("Margin Bersih", "Net Margin");
   const isProfit = totalProfit >= 0;
   const hasData = totalPO > 0;
 
@@ -1067,7 +1128,7 @@ const ProfitPanel = ({ summary, tr }) => {
             {/* CENTER LABEL */}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
               <p className="text-[9px] uppercase font-semibold tracking-wider text-slate-400">
-                {tr("Margin", "Margin")}
+                {hanyaProjek ? tr("Hasil Filter", "Filtered") : marginLabel}
               </p>
               <p
                 className={`text-2xl sm:text-3xl font-bold tabular-nums tracking-tight ${
@@ -1115,40 +1176,34 @@ const ProfitPanel = ({ summary, tr }) => {
 
         {/* KANAN: Detail angka */}
         <div className="space-y-3">
-          <div>
-            <p className="text-[10px] uppercase font-semibold tracking-wider text-slate-500">
-              {tr("Total Profit", "Total Profit")}
-            </p>
-            <p
-              className={`mt-1 text-xl sm:text-2xl font-bold tabular-nums tracking-tight whitespace-nowrap overflow-hidden text-ellipsis ${
-                !hasData ? "text-slate-400" : isProfit ? "text-emerald-600" : "text-rose-600"
-              }`}
-              title={formatRupiah(totalProfit)}
-            >
-              {hasData ? formatRupiahCompact(totalProfit) : "—"}
-            </p>
-            <p className="mt-0.5 text-[10px] text-slate-400 tabular-nums" title={formatRupiah(totalProfit)}>
-              {hasData ? formatRupiah(totalProfit) : tr("Belum ada nominal PO terinput", "No PO amount entered")}
-            </p>
+          <div className="grid grid-cols-2 gap-3">
+            <MarginTile
+              label={tr("Margin Projek", "Project Margin")}
+              hint={tr("Projek yang sudah ada PO, tanpa biaya luar", "Projects with a PO, excluding off-project costs")}
+              profit={profitProjek}
+              margin={marginProjek}
+              hasData={hasData}
+            />
+            <MarginTile
+              label={marginLabel}
+              hint={
+                hanyaProjek
+                  ? tr("Semua projek tersaring, termasuk yang belum ada PO", "All filtered projects, including those without a PO")
+                  : tr("Setelah semua biaya, termasuk biaya luar projek", "After all costs, including off-project costs")
+              }
+              profit={totalProfit}
+              margin={margin}
+              hasData={hasData}
+            />
           </div>
-
-          {/* Margin progress bar */}
-          <div>
-            <div className="flex items-center justify-between text-[10px] uppercase font-semibold tracking-wider text-slate-500 mb-1">
-              <span>{tr("Margin Profit", "Profit Margin")}</span>
-              <span className={`${!hasData ? "text-slate-400" : isProfit ? "text-emerald-600" : "text-rose-600"}`}>
-                {hasData ? `${margin.toFixed(1)}%` : "—"}
-              </span>
-            </div>
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all ${
-                  !hasData ? "bg-slate-200" : isProfit ? "bg-gradient-to-r from-emerald-400 to-emerald-600" : "bg-gradient-to-r from-rose-400 to-rose-600"
-                }`}
-                style={{ width: hasData ? `${Math.min(100, Math.abs(margin))}%` : "0%" }}
-              />
-            </div>
-          </div>
+          {jumlahTanpaPo > 0 ? (
+            <p className="text-[10px] leading-snug text-amber-700" title={formatRupiah(biayaTanpaPo)}>
+              {tr(
+                `${jumlahTanpaPo} projek belum ada PO tetapi sudah ada biaya ${formatRupiahCompact(biayaTanpaPo)}; tidak masuk Margin Projek.`,
+                `${jumlahTanpaPo} projects without a PO already cost ${formatRupiahCompact(biayaTanpaPo)}; excluded from Project Margin.`
+              )}
+            </p>
+          ) : null}
 
           {/* Inline mini breakdown */}
           <div className="grid grid-cols-2 gap-2 pt-1 sm:grid-cols-3">
@@ -1164,18 +1219,39 @@ const ProfitPanel = ({ summary, tr }) => {
             />
             <BreakdownItem
               label={tr("Biaya Luar", "Off-Project")}
-              value={formatRupiahCompact(totalBiayaLuar)}
+              value={hanyaProjek ? tr("Tidak dihitung", "Not counted") : formatRupiahCompact(totalBiayaLuar)}
               color="slate"
             />
           </div>
           <p className="pt-1 text-[9px] leading-relaxed text-slate-400">
-            {tr(
-              "Profit = PO − (Biaya Projek + Biaya Luar Projek)",
-              "Profit = PO − (Project Cost + Off-Project Cost)"
-            )}
+            {hanyaProjek
+              ? tr(
+                  "Hasil filter = PO − Biaya Projek, tanpa biaya luar projek",
+                  "Filtered = PO − Project Cost, excluding off-project costs"
+                )
+              : tr(
+                  "Profit bersih = PO − (Biaya Projek + Biaya Luar Projek)",
+                  "Net profit = PO − (Project Cost + Off-Project Cost)"
+                )}
           </p>
         </div>
       </div>
+    </div>
+  );
+};
+
+const MarginTile = ({ label, hint, profit, margin, hasData }) => {
+  const tone = !hasData ? "text-slate-400" : profit >= 0 ? "text-emerald-600" : "text-rose-600";
+  return (
+    <div className="min-w-0 rounded-xl bg-white p-3 ring-1 ring-slate-200/70">
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+      <p className={`mt-1 text-xl sm:text-2xl font-bold tabular-nums tracking-tight ${tone}`}>
+        {hasData ? `${margin.toFixed(1)}%` : "—"}
+      </p>
+      <p className={`text-xs font-semibold tabular-nums ${tone}`} title={formatRupiah(profit)}>
+        {hasData ? formatRupiahCompact(profit) : "—"}
+      </p>
+      <p className="mt-1 text-[10px] leading-snug text-slate-500">{hint}</p>
     </div>
   );
 };

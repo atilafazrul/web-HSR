@@ -13,6 +13,7 @@ import {
   Users,
   AlertTriangle,
   Wallet,
+  Receipt,
   Truck,
   ShoppingCart,
   GraduationCap,
@@ -235,6 +236,20 @@ export default function Sidebar({
                     icon={<Wallet size={18} />}
                     text={t("expenseRecap", "Rekap Biaya Karyawan")}
                     active={isActive(`${basePath}/rekap-akun`)}
+                    expanded={expanded}
+                    isMobile={isMobile}
+                  />
+                </Link>
+
+                <Link
+                  to={`${basePath}/biaya-luar-projek`}
+                  className="w-full text-left block"
+                  onClick={() => { if (isMobile) setSidebarOpen(false); }}
+                >
+                  <SidebarItem
+                    icon={<Receipt size={18} />}
+                    text={t("offProjectCost", "Biaya Luar Projek")}
+                    active={isActive(`${basePath}/biaya-luar-projek`)}
                     expanded={expanded}
                     isMobile={isMobile}
                   />

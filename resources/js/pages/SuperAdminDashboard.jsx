@@ -72,6 +72,7 @@ import EditBarangPage from "./EditBarangPage";
 import GeneratePDFPage from "./GeneratePDFPage";
 import KaryawanPage from "./KaryawanPage";
 import TargetPage from "./TargetPage";
+import BiayaLuarProjekPage from "./BiayaLuarProjekPage";
 import CutiApprovalPage from "./CutiApprovalPage";
 import ActivityLogPage from "./ActivityLogPage";
 import RfiFormPage from "./RfiFormPage";
@@ -127,6 +128,7 @@ export default function SuperAdminDashboard({ user, logout }) {
   const getPageTitle = () => {
     const path = location.pathname;
 
+    if (path.includes("biaya-luar-projek")) return language === "en" ? "Off-Project Costs" : "Biaya Luar Projek";
     if (path.includes("projek-kerja/foto")) return language === "en" ? "Manage Photos & Documents" : "Kelola Foto & dokumen";
     if (path.includes("projek-kerja/berita-acara")) return language === "en" ? "Minutes Report" : "Berita Acara";
     if (path.includes("berita-acara/service-report")) return "Service Report";
@@ -186,6 +188,7 @@ export default function SuperAdminDashboard({ user, logout }) {
             <Route path="dashboard" element={<Dashboard user={user} windowWidth={windowWidth} />} />
             <Route path="karyawan" element={<KaryawanPage />} />
             <Route path="rekap-akun" element={<RekapPerAkun user={user} />} />
+            <Route path="biaya-luar-projek" element={<BiayaLuarProjekPage />} />
 
             {/* APPROVAL CUTI */}
             <Route path="cuti-approval" element={<CutiApprovalPage />} />
