@@ -1,7 +1,7 @@
 import React from "react";
 import { useParams } from "react-router-dom";
 import { usePdf } from "./generatepdf/usePdf";
-import pdfForm from "./generatepdf/pdfform";
+import pdfForm from "./generatepdf/pdfForm";
 import DocumentationHistory from "./generatepdf/pdfHistory";
 import BeritaAcaraTabBar from "./berita-acara/components/BeritaAcaraTabBar";
 import { useI18n } from "../i18n";

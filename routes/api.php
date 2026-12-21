@@ -21,6 +21,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\BASTController;
 use App\Http\Controllers\BAUFController;
 use App\Http\Controllers\BAMController;
+use App\Http\Controllers\BiayaLuarProjekController;
 use App\Http\Controllers\DashboardBiayaController;
 use App\Http\Controllers\SPPDController;
 use App\Http\Controllers\SPHController;
@@ -495,6 +496,9 @@ Route::middleware(['auth:sanctum', 'active', 'log.activity'])->group(function ()
     |--------------------------------------------------------------------------
     */
     Route::get('/dashboard-biaya', [DashboardBiayaController::class, 'index']);
+    Route::get('/dashboard-biaya/laporan', [BiayaLuarProjekController::class, 'index']);
+    Route::get('/dashboard-biaya/laporan/export', [BiayaLuarProjekController::class, 'export']);
+    Route::patch('/dashboard-biaya/{id}/divisi', [BiayaLuarProjekController::class, 'updateDivisi']);
     Route::get('/dashboard-biaya/summary', [DashboardBiayaController::class, 'summary']);
     Route::get('/dashboard-biaya/summary-per-divisi', [DashboardBiayaController::class, 'summaryPerDivisi']);
     Route::post('/dashboard-biaya', [DashboardBiayaController::class, 'store']);
