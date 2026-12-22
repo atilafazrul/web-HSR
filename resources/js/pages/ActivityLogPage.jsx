@@ -277,11 +277,7 @@ export default function ActivityLogPage() {
         <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-violet-300/15 blur-2xl" />
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
-              <Shield size={14} />
-              {tr("Super Admin", "Super Admin")}
-            </div>
-            <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+            <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
               {tr("Log Aktivitas", "Activity Log")}
             </h1>
             <p className="mt-1 text-sm text-slate-600">

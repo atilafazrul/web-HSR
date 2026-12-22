@@ -4,6 +4,7 @@ import { AlertTriangle, Download, Pencil, Search, Trash2 } from "lucide-react";
 import axios from "../api/axiosConfig";
 import { compressImage } from "../utils/imageCompress";
 import { useI18n } from "../i18n/index.jsx";
+import BackButton from "../components/ui/BackButton";
 
 const formatUploadDateTime = (value, language) => {
   if (!value) return "-";
@@ -546,12 +547,11 @@ export default function FotoProjekPage() {
             {tr("Kelola dokumen dan foto dokumentasi projek", "Manage project documentation files and photos")}
           </p>
         </div>
-        <Link
+        <BackButton
           to={folderRouteState.inFolder ? `${basePath}/projek-kerja/foto/${id}` : backToProjekPath}
-          className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 inline-block"
         >
           {folderRouteState.inFolder ? tr("Kembali ke Folder", "Back to Folders") : tr("Kembali", "Back")}
-        </Link>
+        </BackButton>
       </div>
 
       {!folderRouteState.inFolder ? (
@@ -804,7 +804,7 @@ export default function FotoProjekPage() {
                     key={photo.id}
                     className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
                   >
-                    <img src={photo.url} className="w-full h-48 object-cover" alt="projek" />
+                    <img decoding="async" loading="lazy" src={photo.url} className="w-full h-48 object-cover" alt="projek" />
                     <div className="border-t border-slate-100 px-4 py-2 text-xs text-slate-500">
                       {tr("Diupload", "Uploaded")}: {formatUploadDateTime(photo.created_at, language)}
                     </div>

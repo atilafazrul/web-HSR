@@ -258,7 +258,7 @@ export default function pdfHistory({
                     {selectedItem.ttd_teknisi && (
                       <div className="bg-white rounded-xl border p-4">
                         <p className="text-sm text-gray-500 mb-2">{tr("Teknisi", "Technician")}</p>
-                        <img
+                        <img decoding="async" loading="lazy"
                           src={selectedItem.ttd_teknisi}
                           alt={tr("Tanda tangan teknisi", "Technician signature")}
                           className="max-h-24 w-full object-contain bg-white rounded border mb-2"
@@ -271,7 +271,7 @@ export default function pdfHistory({
                     {selectedItem.ttd_klien && (
                       <div className="bg-white rounded-xl border p-4">
                         <p className="text-sm text-gray-500 mb-2">Customer</p>
-                        <img
+                        <img decoding="async" loading="lazy"
                           src={selectedItem.ttd_klien}
                           alt={tr("Tanda tangan customer", "Customer signature")}
                           className="max-h-24 w-full object-contain bg-white rounded border mb-2"

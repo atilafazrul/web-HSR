@@ -319,7 +319,7 @@ export default function TambahBarangPage() {
             <div className="mt-3 grid grid-cols-3 gap-2">
               {previews.map((src, idx) => (
                 <div key={idx} className="relative w-24 h-24">
-                  <img
+                  <img decoding="async" loading="lazy"
                     src={src}
                     alt={`Preview ${idx + 1}`}
                     className="w-24 h-24 object-cover rounded-lg border"

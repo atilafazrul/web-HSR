@@ -3,6 +3,7 @@ import { useNavigate, useParams, useLocation, Link } from "react-router-dom";
 import { FileText, ClipboardCheck, Wrench, FileSignature, Receipt, ArrowLeft, ClipboardList, ShoppingCart, FileSpreadsheet } from "lucide-react";
 import api from "../api/axiosConfig";
 import { useI18n } from "../i18n";
+import BackButton from "../components/ui/BackButton";
 
 export default function BeritaAcaraPage() {
   const navigate = useNavigate();
@@ -61,23 +62,21 @@ export default function BeritaAcaraPage() {
   return (
     <div>
       {projekId && (
-        <Link
+        <BackButton
           to={`${basePath}/${projectDivisiPath}/projek`}
-          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-indigo-600"
+          className="mb-4"
         >
-          <ArrowLeft size={16} />
           {tr("Kembali ke Data Projek Kerja", "Back to Project Data")}
-        </Link>
+        </BackButton>
       )}
 
       {!projekId && divisiContext && (
-        <Link
+        <BackButton
           to={`${basePath}/${divisiContext}`}
-          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-indigo-600"
+          className="mb-4"
         >
-          <ArrowLeft size={16} />
           {tr(`Kembali ke Divisi ${divisiContext.charAt(0).toUpperCase() + divisiContext.slice(1)}`, `Back to ${divisiContext.charAt(0).toUpperCase() + divisiContext.slice(1)} Division`)}
-        </Link>
+        </BackButton>
       )}
 
       <div className="flex items-center gap-4 mb-2">

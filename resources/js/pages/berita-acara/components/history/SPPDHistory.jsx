@@ -170,7 +170,7 @@ export const SPPDHistory = ({
                       {selectedItem.ttd_dibuat_oleh && (
                         <div className="p-3 bg-gray-50 rounded-xl">
                           <p className="text-xs text-gray-500 mb-2">{tr("Dibuat Oleh", "Created By")}</p>
-                          <img
+                          <img decoding="async" loading="lazy"
                             src={selectedItem.ttd_dibuat_oleh}
                             alt={tr("Tanda tangan dibuat oleh", "Created by signature")}
                             className="max-h-24 w-full object-contain bg-white rounded border mb-2"
@@ -181,7 +181,7 @@ export const SPPDHistory = ({
                       {selectedItem.ttd_menyetujui && (
                         <div className="p-3 bg-gray-50 rounded-xl">
                           <p className="text-xs text-gray-500 mb-2">{tr("Menyetujui", "Approved By")}</p>
-                          <img
+                          <img decoding="async" loading="lazy"
                             src={selectedItem.ttd_menyetujui}
                             alt={tr("Tanda tangan menyetujui", "Approver signature")}
                             className="max-h-24 w-full object-contain bg-white rounded border mb-2"

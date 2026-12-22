@@ -438,7 +438,7 @@ export default function Profile({ user, logout, onProfileUpdate }) {
     try {
       let readyFile = file;
       try {
-        readyFile = await compressImage(file, { quality: 0.85, maxWidth: 1920 });
+        readyFile = await compressImage(file, 1920, 1080, 0.82);
       } catch {
         readyFile = file;
       }
@@ -492,15 +492,15 @@ export default function Profile({ user, logout, onProfileUpdate }) {
 
   const getDivisiImage = (divisi) => {
     const imageMap = {
-      "IT": "/images/IT Card.png",
-      "Service": "/images/Card Service.png",
-      "Sales": "/images/Card Sales.png",
-      "Kontraktor": "/images/Kontraktor Card.png",
-      "Logistik": "/images/logistik card.png",
-      "Purchasing": "/images/Purchasing Card.png",
-      "SIPLAH": "/images/Purchasing Card.png",
+      "IT": "/images/IT Card.webp",
+      "Service": "/images/Card Service.webp",
+      "Sales": "/images/Card Sales.webp",
+      "Kontraktor": "/images/Kontraktor Card.webp",
+      "Logistik": "/images/logistik card.webp",
+      "Purchasing": "/images/Purchasing Card.webp",
+      "SIPLAH": "/images/Purchasing Card.webp",
     };
-    return imageMap[divisi] || "/images/IT Card.png";
+    return imageMap[divisi] || "/images/IT Card.webp";
   };
 
   const getPhotoUrl = (path) => {
@@ -611,7 +611,7 @@ export default function Profile({ user, logout, onProfileUpdate }) {
           {/* Cover & Profile Header — gaya card divisi */}
           <div className="relative overflow-hidden group">
             {/* Background Cover Image (Default Divisi atau Custom Upload) */}
-            <img
+            <img decoding="async" loading="lazy"
               src={currentCoverUrl}
               alt="Cover Background"
               className="absolute inset-0 h-full w-full object-cover object-[center_45%] transition-transform duration-700 group-hover:scale-105"
@@ -654,7 +654,7 @@ export default function Profile({ user, logout, onProfileUpdate }) {
               <div className="relative flex flex-col items-center gap-4 md:flex-row md:items-end">
                 <div className="relative shrink-0">
                   {photoUrl ? (
-                    <img src={photoUrl} alt={profileData.name} className="h-24 w-24 rounded-full border-4 border-white/90 object-cover shadow-2xl md:h-28 md:w-28" />
+                    <img decoding="async" loading="lazy" src={photoUrl} alt={profileData.name} className="h-24 w-24 rounded-full border-4 border-white/90 object-cover shadow-2xl md:h-28 md:w-28" />
                   ) : (
                     <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-white/90 bg-white/20 text-3xl font-bold text-white shadow-2xl backdrop-blur-md md:h-28 md:w-28">
                       {initial}

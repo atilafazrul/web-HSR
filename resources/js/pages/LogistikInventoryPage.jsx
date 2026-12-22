@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { Plus, Package, Search, Eye, Pencil, Trash2 } from "lucide-react";
 import api from "../api/axiosConfig";
 import { useI18n } from "../i18n/index.jsx";
+import { CardGridSkeleton } from "../components/ui/Skeleton";
 
 export default function LogistikInventoryPage() {
   const { language } = useI18n();
@@ -98,11 +99,7 @@ export default function LogistikInventoryPage() {
   /* ================= UI ================= */
 
   if (loading) {
-    return (
-      <div className="text-center p-10 text-gray-500">
-        {tr("Loading data inventory logistik...", "Loading logistics inventory data...")}
-      </div>
-    );
+    return <CardGridSkeleton count={8} showHeader={true} />;
   }
 
   if (error) {
@@ -307,7 +304,7 @@ export default function LogistikInventoryPage() {
         >
           <div className="relative w-full max-w-5xl flex flex-col gap-3" onClick={(e) => e.stopPropagation()}>
             <div className="relative bg-neutral-900 rounded-lg flex items-center justify-center min-h-[200px] max-h-[78vh] p-2">
-              <img
+              <img decoding="async" loading="lazy"
                 src={previewImages[previewIndex]}
                 alt={`Foto ${previewIndex + 1}`}
                 className="max-h-[76vh] max-w-full w-auto object-contain rounded"
@@ -324,7 +321,7 @@ export default function LogistikInventoryPage() {
                       }`}
                     title={`Foto ${idx + 1}`}
                   >
-                    <img
+                    <img decoding="async" loading="lazy"
                       src={src}
                       alt=""
                       className="w-16 h-16 object-cover"

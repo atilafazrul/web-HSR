@@ -5,6 +5,7 @@ import { Edit3, ArrowLeft } from "lucide-react";
 import { useI18n } from "../i18n";
 import { useDivisis } from "../utils/divisiConfig.jsx";
 import { DashboardSurface, DashboardSectionHeading } from "../components/dashboard/DashboardPrimitives.jsx";
+import BackButton from "../components/ui/BackButton";
 
 const projekField =
   "w-full rounded-xl border border-slate-200 bg-white p-3 text-sm shadow-sm outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/15";
@@ -341,14 +342,9 @@ export default function EditProjekKerjaPage() {
             subtitle={tr("Edit data projek dan oper ke divisi lain.", "Edit project data and transfer it to another division.")}
           />
         </div>
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
-        >
-          <ArrowLeft size={16} />
+        <BackButton onClick={() => navigate(-1)}>
           {tr("Kembali", "Back")}
-        </button>
+        </BackButton>
       </div>
 
       {!canEdit ? (

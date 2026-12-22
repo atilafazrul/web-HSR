@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../api/axiosConfig";
 import { useI18n } from "../i18n";
+import { compressImage } from "../utils/imageCompress";
 
 const ASSET_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/api\/?$/, "");
 
@@ -99,8 +100,12 @@ export default function LogistikEditBarangPage() {
 
   }, [id, navigate]);
 
-  const handleAddFotos = (e) => {
+  const handleAddFotos = async (e) => {
     const selected = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!selected.length) return;
+
+    const compressed = await Promise.all(selected.map((f) => compressImage(f)));
     const keyOf = (f) => `${f?.name || ""}__${f?.size || 0}`;
 
     setPhotoItems((prev) => {
@@ -109,7 +114,7 @@ export default function LogistikEditBarangPage() {
       );
       const next = [...prev];
 
-      for (const f of selected) {
+      for (const f of compressed) {
         if (next.length >= 6) {
           alert(tr("Maksimal 6 foto ❗", "Maximum 6 photos ❗"));
           break;
@@ -123,8 +128,6 @@ export default function LogistikEditBarangPage() {
 
       return next;
     });
-
-    e.target.value = "";
   };
 
   const handleRemovePhoto = (indexToRemove) => {
@@ -142,7 +145,7 @@ export default function LogistikEditBarangPage() {
     replaceInputRef.current?.click();
   };
 
-  const handleReplaceChange = (e) => {
+  const handleReplaceChange = async (e) => {
     const file = e.target.files?.[0];
     const idx = replaceIndexRef.current;
     e.target.value = "";
@@ -154,15 +157,17 @@ export default function LogistikEditBarangPage() {
       return;
     }
 
+    const compressed = await compressImage(file);
+
     setPhotoItems((prev) => {
       const old = prev[idx];
       if (old?.kind === "new" && old.previewUrl) {
         URL.revokeObjectURL(old.previewUrl);
       }
-      const previewUrl = URL.createObjectURL(file);
+      const previewUrl = URL.createObjectURL(compressed);
       return prev.map((it, i) =>
         i === idx
-          ? { id: newId(), kind: "new", file, previewUrl }
+          ? { id: newId(), kind: "new", file: compressed, previewUrl }
           : it
       );
     });
@@ -330,7 +335,7 @@ export default function LogistikEditBarangPage() {
 
                 return (
                   <div key={it.id} className="relative w-full">
-                    <img
+                    <img decoding="async" loading="lazy"
                       src={src}
                       alt={`${tr("Foto", "Photo")} ${idx + 1}`}
                       className="w-full h-28 object-cover rounded-lg border bg-gray-50"

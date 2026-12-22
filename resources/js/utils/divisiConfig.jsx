@@ -177,7 +177,7 @@ export const DEFAULT_DIVISIS = [
     subtitle_id: "Kelola aset dan progres pekerjaan IT",
     subtitle_en: "Manage IT assets and work progress",
     icon_key: "monitor",
-    card_image: "/images/IT Card.png",
+    card_image: "/images/IT Card.webp",
     modules: ["inventory", "progres_pekerjaan", "archive_pekerjaan"],
     is_default: true,
     sort_order: 1,
@@ -189,7 +189,7 @@ export const DEFAULT_DIVISIS = [
     subtitle_id: "Kelola inventory dan pekerjaan servis",
     subtitle_en: "Manage inventory and service jobs",
     icon_key: "wrench",
-    card_image: "/images/Card Service.png",
+    card_image: "/images/Card Service.webp",
     modules: ["inventory", "progres_pekerjaan", "archive_pekerjaan", "berita_acara"],
     is_default: true,
     sort_order: 2,
@@ -201,7 +201,7 @@ export const DEFAULT_DIVISIS = [
     subtitle_id: "Kelola inventory dan progres pekerjaan kontraktor",
     subtitle_en: "Manage contractor inventory and work progress",
     icon_key: "hammer",
-    card_image: "/images/Kontraktor Card.png",
+    card_image: "/images/Kontraktor Card.webp",
     modules: [
       "inventory",
       "progres_pekerjaan",
@@ -221,7 +221,7 @@ export const DEFAULT_DIVISIS = [
     subtitle_id: "Kelola target, progres pekerjaan, dan dokumentasi penjualan",
     subtitle_en: "Manage targets, work progress, and sales documentation",
     icon_key: "bar_chart",
-    card_image: "/images/Card Sales.png",
+    card_image: "/images/Card Sales.webp",
     modules: ["target", "progres_pekerjaan", "archive_pekerjaan"],
     is_default: true,
     sort_order: 4,
@@ -233,7 +233,7 @@ export const DEFAULT_DIVISIS = [
     subtitle_id: "Kelola pengiriman, progres pekerjaan, dan dokumentasi logistik",
     subtitle_en: "Manage deliveries, work progress, and logistics documentation",
     icon_key: "truck",
-    card_image: "/images/logistik card.png",
+    card_image: "/images/logistik card.webp",
     modules: ["progres_pekerjaan", "archive_pekerjaan", "inventory_logistik"],
     is_default: true,
     sort_order: 5,
@@ -245,7 +245,7 @@ export const DEFAULT_DIVISIS = [
     subtitle_id: "Kelola pengadaan, progres pekerjaan, dan dokumentasi purchasing",
     subtitle_en: "Manage procurement, work progress, and purchasing documentation",
     icon_key: "shopping_cart",
-    card_image: "/images/Purchasing Card.png",
+    card_image: "/images/Purchasing Card.webp",
     modules: ["inventory", "progres_pekerjaan", "archive_pekerjaan", "pembelian"],
     is_default: true,
     sort_order: 6,
@@ -257,7 +257,7 @@ export const DEFAULT_DIVISIS = [
     subtitle_id: "Kelola progres pekerjaan dan dokumentasi SIPLAH",
     subtitle_en: "Manage SIPLAH work progress and documentation",
     icon_key: "graduation_cap",
-    card_image: "/images/Purchasing Card.png",
+    card_image: "/images/Purchasing Card.webp",
     modules: ["inventory", "progres_pekerjaan", "archive_pekerjaan"],
     is_default: true,
     sort_order: 7,
@@ -282,12 +282,12 @@ export const DIVISI_ICON_OPTIONS = [
 ];
 
 export const DIVISI_IMAGE_PRESETS = [
-  { label: "Cover IT", value: "/images/IT Card.png" },
-  { label: "Cover Service", value: "/images/Card Service.png" },
-  { label: "Cover Kontraktor", value: "/images/Kontraktor Card.png" },
-  { label: "Cover Sales", value: "/images/Card Sales.png" },
-  { label: "Cover Logistik", value: "/images/logistik card.png" },
-  { label: "Cover Purchasing", value: "/images/Purchasing Card.png" },
+  { label: "Cover IT", value: "/images/IT Card.webp" },
+  { label: "Cover Service", value: "/images/Card Service.webp" },
+  { label: "Cover Kontraktor", value: "/images/Kontraktor Card.webp" },
+  { label: "Cover Sales", value: "/images/Card Sales.webp" },
+  { label: "Cover Logistik", value: "/images/logistik card.webp" },
+  { label: "Cover Purchasing", value: "/images/Purchasing Card.webp" },
 ];
 
 export function getDivisiIcon(iconKey, size = 18) {
@@ -295,7 +295,7 @@ export function getDivisiIcon(iconKey, size = 18) {
   return found ? found.render(size) : <Building2 size={size} />;
 }
 
-const STORAGE_KEY = "hsr_divisis_cache_v1";
+const STORAGE_KEY = "hsr_divisis_cache_v2";
 let inflightDivisiPromise = null;
 let lastDivisiFetchTime = 0;
 

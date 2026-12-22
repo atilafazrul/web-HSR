@@ -25,6 +25,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useI18n } from "../i18n/index.jsx";
 import { useDivisis } from "../utils/divisiConfig.jsx";
 import { DashboardSurface, DashboardSectionHeading } from "../components/dashboard/DashboardPrimitives.jsx";
+import { Skeleton } from "../components/ui/Skeleton";
 import {
   Download,
   Eye,
@@ -349,6 +350,7 @@ export default function ProjekKerjaPage() {
 
   const [form, setForm] = useState(initialForm);
   const [dataList, setDataList] = useState([]);
+  const [listLoading, setListLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const [salesUsers, setSalesUsers] = useState([]);
   const [inviteUsers, setInviteUsers] = useState([]);
@@ -465,7 +467,7 @@ export default function ProjekKerjaPage() {
   const [highlightProjekId, setHighlightProjekId] = useState(null);
 
   useEffect(() => {
-    fetchData();
+    fetchData({ showLoader: true });
     const key = `${currentDivisi}|${divisiUser}|${isArchiveContext}`;
     // Jangan reset ke halaman 1 pada mount pertama / kembali dari edit; hanya saat konteks daftar berubah.
     if (projekListDepsKeyRef.current !== null && projekListDepsKeyRef.current !== key) {
@@ -542,7 +544,8 @@ export default function ProjekKerjaPage() {
     }));
   };
 
-  const fetchData = async () => {
+  const fetchData = async ({ showLoader = false } = {}) => {
+    if (showLoader) setListLoading(true);
     try {
       const query = new URLSearchParams();
       if (role !== "super_admin" && divisiUser) {
@@ -577,6 +580,8 @@ export default function ProjekKerjaPage() {
       console.error("Fetch error:", err);
       setDataList([]);
       return [];
+    } finally {
+      setListLoading(false);
     }
   };
 
@@ -584,7 +589,7 @@ export default function ProjekKerjaPage() {
     if (!window.confirm("Batalkan archive dan kembalikan ke progres terakhir?")) return;
     try {
       await api.patch(`/projek-kerja/${item.id}/unarchive`);
-      fetchData();
+      fetchData({ showLoader: true });
     } catch (err) {
       alert(err.response?.data?.message || "Gagal membatalkan archive");
     }
@@ -741,7 +746,7 @@ export default function ProjekKerjaPage() {
       if (createRes?.data?.data) {
         setDataList((prev) => [createRes.data.data, ...prev].sort((a, b) => b.id - a.id));
       }
-      fetchData();
+      fetchData({ showLoader: true });
     } catch (err) {
       console.error("Error response:", err.response?.data);
       const errorMsg = err.response?.data?.message ||
@@ -790,7 +795,7 @@ export default function ProjekKerjaPage() {
   const handleStatusChange = async (id, status) => {
     try {
       await api.patch(`/projek-kerja/${id}/status`, { status });
-      fetchData();
+      fetchData({ showLoader: true });
     } catch {
       alert("Gagal update status");
     }
@@ -810,7 +815,7 @@ export default function ProjekKerjaPage() {
       await api.delete(`/projek-kerja/${deleteProjectTarget.id}`);
       setShowDeleteProjectModal(false);
       setDeleteProjectTarget(null);
-      fetchData();
+      fetchData({ showLoader: true });
     } catch {
       alert("Gagal hapus data");
     } finally {
@@ -839,7 +844,7 @@ export default function ProjekKerjaPage() {
       setDescText(newDesc);
       setEditDesc(false);
       setShowDesc(false);
-      fetchData();
+      fetchData({ showLoader: true });
     } catch (err) {
       console.log(err.response);
       alert("Gagal update deskripsi");
@@ -872,7 +877,7 @@ export default function ProjekKerjaPage() {
       setBarangText(newBarang);
       setEditBarang(false);
       setShowBarangModal(false);
-      fetchData();
+      fetchData({ showLoader: true });
     } catch (err) {
       console.error("Update barang error:", err.response?.data || err.message);
       alert("Gagal update barang: " + (err.response?.data?.message || err.message));
@@ -2232,7 +2237,27 @@ export default function ProjekKerjaPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredData.length === 0 ? (
+                {listLoading ? (
+                  Array.from({ length: 5 }).map((_, idx) => (
+                    <tr key={`skeleton-${idx}`} className="border-b border-slate-100">
+                      <td className="p-2.5"><Skeleton className="h-7 w-16 rounded-lg" /></td>
+                      <td className="p-2.5"><Skeleton className="h-4 w-4/5 rounded-md" /></td>
+                      <td className="p-2.5"><Skeleton className="h-7 w-28 rounded-lg" /></td>
+                      <td className="p-2.5"><Skeleton className="h-4 w-24 rounded-md" /></td>
+                      <td className="p-2.5"><Skeleton className="h-4 w-20 rounded-md" /></td>
+                      <td className="p-2.5"><Skeleton className="h-7 w-8 rounded-lg" /></td>
+                      <td className="p-2.5"><Skeleton className="h-4 w-12 rounded-md" /></td>
+                      <td className="p-2.5"><Skeleton className="h-6 w-24 rounded-full" /></td>
+                      <td className="p-2.5">
+                        <div className="flex justify-center gap-1.5">
+                          <Skeleton className="h-7 w-7 rounded-lg" />
+                          <Skeleton className="h-7 w-7 rounded-lg" />
+                          <Skeleton className="h-7 w-7 rounded-lg" />
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                ) : filteredData.length === 0 ? (
                   <tr>
                     <td colSpan={9} className="p-4 sm:p-6">
                       <div
@@ -3265,7 +3290,7 @@ export default function ProjekKerjaPage() {
             >
               <X size={18} />
             </button>
-            <img
+            <img decoding="async" loading="lazy"
               src={biayaPhotoPreview.url}
               alt={tr("Lampiran biaya", "Expense attachment")}
               className="max-h-[70vh] w-full object-contain bg-slate-100"

@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import api from "../api/axiosConfig";
 import { useI18n } from "../i18n";
+import { compressImage } from "../utils/imageCompress";
+import { TableSkeleton } from "../components/ui/Skeleton";
 
 export default function PembelianPage() {
   const { language } = useI18n();
@@ -57,8 +59,11 @@ export default function PembelianPage() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFileChange = (e) => {
-    setForm((prev) => ({ ...prev, foto: e.target.files[0] }));
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const compressed = await compressImage(file);
+    setForm((prev) => ({ ...prev, foto: compressed }));
   };
 
   const handleSubmit = async (e) => {
@@ -152,7 +157,7 @@ export default function PembelianPage() {
   };
 
   if (loading) {
-    return <div className="p-4 sm:p-8 text-center text-gray-500">Loading data...</div>;
+    return <TableSkeleton rows={6} cols={6} withHeader={true} />;
   }
 
   return (
@@ -416,7 +421,7 @@ export default function PembelianPage() {
               <X size={18} />
             </button>
             <div className="p-2 bg-gray-100 flex justify-center items-center min-h-[200px] sm:min-h-[300px]">
-              <img
+              <img decoding="async" loading="lazy"
                 src={selectedPhoto}
                 alt={tr("Bukti Pembelian", "Purchase Proof")}
                 className="max-h-[70vh] sm:max-h-[80vh] w-auto object-contain rounded-lg"

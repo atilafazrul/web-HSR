@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import api from "../api/axiosConfig";
 import tokenManager from "../utils/tokenManager";
+import { compressImage } from "../utils/imageCompress";
+import { CardGridSkeleton } from "../components/ui/Skeleton";
 import {
   Eye,
   Pencil,
@@ -293,14 +295,7 @@ export default function KaryawanPage() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 relative overflow-hidden">
-        <div className="relative text-center p-8 rounded-3xl bg-white/80 backdrop-blur-xl border border-slate-200/80 shadow-xl">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-slate-600 font-medium">{trText("Memuat data karyawan...", "Loading employee data...")}</p>
-        </div>
-      </div>
-    );
+    return <CardGridSkeleton count={8} showHeader={true} />;
   }
 
   return (
@@ -510,15 +505,15 @@ const getEmployeeCoverUrl = (emp) => {
     }
   }
   const imageMap = {
-    "IT": "/images/IT Card.png",
-    "Service": "/images/Card Service.png",
-    "Sales": "/images/Card Sales.png",
-    "Kontraktor": "/images/Kontraktor Card.png",
-    "Logistik": "/images/logistik card.png",
-    "Purchasing": "/images/Purchasing Card.png",
-    "SIPLAH": "/images/Purchasing Card.png",
+    "IT": "/images/IT Card.webp",
+    "Service": "/images/Card Service.webp",
+    "Sales": "/images/Card Sales.webp",
+    "Kontraktor": "/images/Kontraktor Card.webp",
+    "Logistik": "/images/logistik card.webp",
+    "Purchasing": "/images/Purchasing Card.webp",
+    "SIPLAH": "/images/Purchasing Card.webp",
   };
-  return imageMap[emp?.divisi] || "/images/IT Card.png";
+  return imageMap[emp?.divisi] || "/images/IT Card.webp";
 };
 
 // Avatar dengan penanganan error gambar (fallback otomatis ke inisial jika file tidak ditemukan)
@@ -529,7 +524,7 @@ const EmployeeAvatar = ({ photo, name }) => {
 
   if (photoUrl && !hasError) {
     return (
-      <img
+      <img decoding="async" loading="lazy"
         src={photoUrl}
         onError={() => setHasError(true)}
         className="h-20 w-20 rounded-full border-4 border-white object-cover shadow-xl ring-1 ring-slate-900/10 group-hover:scale-105 transition duration-300 bg-white"
@@ -592,7 +587,7 @@ const EmployeeCard = ({ employee, onView, onEdit, onDelete, onToggleActive, canT
     <div className="group relative overflow-hidden rounded-3xl border border-white/80 bg-white/75 shadow-lg shadow-slate-900/5 backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1.5 hover:bg-white/90 hover:border-white hover:shadow-2xl hover:shadow-indigo-500/15">
       {/* Header Background Banner — Gambar Divisi / Custom Cover dengan Glass Overlay */}
       <div className="relative h-28 w-full overflow-hidden">
-        <img
+        <img decoding="async" loading="lazy"
           src={coverUrl}
           alt={employee.divisi || "Cover"}
           className="absolute inset-0 h-full w-full object-cover object-[center_45%] transition duration-700 group-hover:scale-110"
@@ -813,7 +808,7 @@ const EmployeeDetailModal = ({ employee, previewFile, expandedSections, toggleSe
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800 via-slate-900 to-black px-4 py-6 text-center">
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
         <div className="relative">
-          <img
+          <img decoding="async" loading="lazy"
             src={
               employee.profile_photo
                 ? `/storage/${employee.profile_photo}`
@@ -1004,7 +999,7 @@ const EditEmployeeForm = ({
       {/* Photo Upload */}
       <div className="bg-gradient-to-r from-slate-50 to-indigo-50/50 p-4 rounded-xl border border-slate-200/70">
         <div className="flex items-center gap-4">
-          <img
+          <img decoding="async" loading="lazy"
             src={
               filePhoto
                 ? URL.createObjectURL(filePhoto)
@@ -1282,7 +1277,12 @@ const FileUploadSimple = ({ label, file, onFileChange, icon }) => {
         <input
           type="file"
           accept=".jpg,.jpeg,.png"
-          onChange={(e) => onFileChange(e.target.files[0])}
+          onChange={async (e) => {
+            const raw = e.target.files?.[0];
+            if (!raw) return;
+            const ready = await compressImage(raw);
+            onFileChange(ready);
+          }}
           className="hidden"
         />
       </label>

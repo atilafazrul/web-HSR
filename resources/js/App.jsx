@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { Suspense, lazy, useMemo } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 /* ================= HOOKS ================= */
@@ -7,21 +7,22 @@ import { useI18n } from "./i18n/index.jsx";
 
 /* ================= COMPONENTS ================= */
 import SessionTimeoutModal from "./components/SessionTimeoutModal.jsx";
+import { PageRouteFallback } from "./components/ui/Skeleton.jsx";
 
 /* ================= PAGES ================= */
 import Login from "./pages/Login.jsx";
 
-import SuperAdminDashboard from "./pages/SuperAdminDashboard.jsx";
-import AdminDashboard from "./pages/AdminDashboard.jsx";
-import UserDashboard from "./pages/UserDashboard.jsx";
+const SuperAdminDashboard = lazy(() => import("./pages/SuperAdminDashboard.jsx"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard.jsx"));
+const UserDashboard = lazy(() => import("./pages/UserDashboard.jsx"));
 
-import ITPage from "./pages/ITPage.jsx";
-import ServicePage from "./pages/ServicePage.jsx";
-import KontraktorPage from "./pages/KontraktorPage.jsx";
+const ITPage = lazy(() => import("./pages/ITPage.jsx"));
+const ServicePage = lazy(() => import("./pages/ServicePage.jsx"));
+const KontraktorPage = lazy(() => import("./pages/KontraktorPage.jsx"));
 
-import FotoProjekPage from "./pages/FotoProjekPage.jsx";
-import LogistikPage from "./pages/LogistikPage.jsx";
-import PurchasingPage from "./pages/PurchasingPage.jsx";
+const FotoProjekPage = lazy(() => import("./pages/FotoProjekPage.jsx"));
+const LogistikPage = lazy(() => import("./pages/LogistikPage.jsx"));
+const PurchasingPage = lazy(() => import("./pages/PurchasingPage.jsx"));
 
 export default function App() {
   const { t } = useI18n();
@@ -90,7 +91,8 @@ export default function App() {
 
   return (
     <>
-      <Routes>
+      <Suspense fallback={<PageRouteFallback />}>
+        <Routes>
         {/* DEFAULT ROUTE - redirect ke dashboard berdasarkan role */}
         <Route path="/" element={<Navigate to={roleRedirectPath} replace />} />
 
@@ -142,7 +144,8 @@ export default function App() {
 
         {/* FALLBACK - redirect ke dashboard */}
         <Route path="*" element={<Navigate to={roleRedirectPath} replace />} />
-      </Routes>
+        </Routes>
+      </Suspense>
 
       <SessionTimeoutModal 
         isOpen={isSessionTimeout} 

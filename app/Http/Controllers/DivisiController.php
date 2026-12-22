@@ -51,15 +51,15 @@ class DivisiController extends Controller
     private static function defaultCardImageForSlug(string $slug): string
     {
         $map = [
-            'it' => '/images/IT Card.png',
-            'service' => '/images/Card Service.png',
-            'kontraktor' => '/images/Kontraktor Card.png',
-            'sales' => '/images/Card Sales.png',
-            'logistik' => '/images/logistik card.png',
-            'purchasing' => '/images/Purchasing Card.png',
-            'siplah' => '/images/Purchasing Card.png',
+            'it' => '/images/IT Card.webp',
+            'service' => '/images/Card Service.webp',
+            'kontraktor' => '/images/Kontraktor Card.webp',
+            'sales' => '/images/Card Sales.webp',
+            'logistik' => '/images/logistik card.webp',
+            'purchasing' => '/images/Purchasing Card.webp',
+            'siplah' => '/images/Purchasing Card.webp',
         ];
-        return $map[strtolower($slug)] ?? '/images/IT Card.png';
+        return $map[strtolower($slug)] ?? '/images/IT Card.webp';
     }
 
     private static function normalizeIconKey(?string $icon, string $slug = ''): string
@@ -161,6 +161,12 @@ class DivisiController extends Controller
                 }
                 return self::defaultCardImageForSlug($slug);
             }
+            if (str_starts_with($image, '/images/') && str_ends_with(strtolower($image), '.png')) {
+                $webpCandidate = preg_replace('/\.png$/i', '.webp', $image);
+                if ($webpCandidate && file_exists(public_path(ltrim($webpCandidate, '/')))) {
+                    return $webpCandidate;
+                }
+            }
             return $image;
         }
         return self::defaultCardImageForSlug($slug);
@@ -254,7 +260,7 @@ class DivisiController extends Controller
             'slug.unique' => 'Slug / URL divisi tersebut sudah terdaftar.',
         ]);
 
-        $cardImage = $validated['card_image'] ?? '/images/IT Card.png';
+        $cardImage = $validated['card_image'] ?? '/images/IT Card.webp';
         if ($request->hasFile('image_file')) {
             $path = $request->file('image_file')->store('divisi-cards', 'public');
             $cardImage = '/storage/' . $path;

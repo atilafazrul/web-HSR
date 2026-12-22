@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { Suspense, lazy, useState, useEffect, useMemo } from "react";
+import { DashboardSkeleton, PageRouteFallback, SkeletonImage } from "../components/ui/Skeleton";
 import {
   Routes,
   Route,
@@ -33,14 +34,6 @@ import {
 import axios from "../api/axiosConfig";
 import { useDivisis } from "../utils/divisiConfig.jsx";
 import DivisiModuleModal from "../components/divisi/DivisiModuleModal.jsx";
-import DynamicDivisiPage from "./DynamicDivisiPage.jsx";
-
-/* REKAP PER AKUN */
-import RekapPerAkun from "../components/RekapPerAkun";
-
-/* PAGES */
-import Profile from "./Profile.jsx";
-import SettingsPage from "./SettingsPage.jsx";
 import Sidebar from "../components/layout/Sidebar";
 import Header from "../components/layout/Header";
 import BiayaDashboardPanel from "../components/BiayaDashboardPanel";
@@ -56,46 +49,51 @@ import {
 } from "../components/dashboard/DashboardPrimitives.jsx";
 import { useI18n } from "../i18n/index.jsx";
 
-import ITPage from "./ITPage";
-import InventoryPage from "./InventoryPage";
-import ServicePage from "./ServicePage";
-import SalesPage from "./SalesPage";
-import KontraktorPage from "./KontraktorPage";
-import LogistikPage from "./LogistikPage";
-import PurchasingPage from "./PurchasingPage";
-import SIPLAHPage from "./SIPLAHPage";
-import ProjekKerjaPage from "./ProjekKerjaPage";
-import FotoProjekPage from "./FotoProjekPage";
-import EditProjekKerjaPage from "./EditProjekKerjaPage";
-import FormBarangPage from "./FormBarangPage";
-import EditBarangPage from "./EditBarangPage";
-import GeneratePDFPage from "./GeneratePDFPage";
-import KaryawanPage from "./KaryawanPage";
-import TargetPage from "./TargetPage";
-import BiayaLuarProjekPage from "./BiayaLuarProjekPage";
-import CutiApprovalPage from "./CutiApprovalPage";
-import ActivityLogPage from "./ActivityLogPage";
-import RfiFormPage from "./RfiFormPage";
-import WorkChecklistFormPage from "./WorkChecklistFormPage";
-import DailyReportFormPage from "./DailyReportFormPage";
+/* LAZY-LOADED PAGES */
+const DynamicDivisiPage = lazy(() => import("./DynamicDivisiPage.jsx"));
+const RekapPerAkun = lazy(() => import("../components/RekapPerAkun"));
+const Profile = lazy(() => import("./Profile.jsx"));
+const SettingsPage = lazy(() => import("./SettingsPage.jsx"));
+const ITPage = lazy(() => import("./ITPage"));
+const InventoryPage = lazy(() => import("./InventoryPage"));
+const ServicePage = lazy(() => import("./ServicePage"));
+const SalesPage = lazy(() => import("./SalesPage"));
+const KontraktorPage = lazy(() => import("./KontraktorPage"));
+const LogistikPage = lazy(() => import("./LogistikPage"));
+const PurchasingPage = lazy(() => import("./PurchasingPage"));
+const SIPLAHPage = lazy(() => import("./SIPLAHPage"));
+const ProjekKerjaPage = lazy(() => import("./ProjekKerjaPage"));
+const FotoProjekPage = lazy(() => import("./FotoProjekPage"));
+const EditProjekKerjaPage = lazy(() => import("./EditProjekKerjaPage"));
+const FormBarangPage = lazy(() => import("./FormBarangPage"));
+const EditBarangPage = lazy(() => import("./EditBarangPage"));
+const GeneratePDFPage = lazy(() => import("./GeneratePDFPage"));
+const KaryawanPage = lazy(() => import("./KaryawanPage"));
+const TargetPage = lazy(() => import("./TargetPage"));
+const BiayaLuarProjekPage = lazy(() => import("./BiayaLuarProjekPage"));
+const CutiApprovalPage = lazy(() => import("./CutiApprovalPage"));
+const ActivityLogPage = lazy(() => import("./ActivityLogPage"));
+const RfiFormPage = lazy(() => import("./RfiFormPage"));
+const WorkChecklistFormPage = lazy(() => import("./WorkChecklistFormPage"));
+const DailyReportFormPage = lazy(() => import("./DailyReportFormPage"));
 
 /* BERITA ACARA */
-import BeritaAcaraPage from "./BeritaAcaraPage";
-import BAUFPage from "./berita-acara/BAUFPage";
-import BASTPage from "./berita-acara/BASTPage";
-import BAMPage from "./berita-acara/BAMPage";
-import SPPDPage from "./berita-acara/SPPDPage";
-import SPHPage from "./berita-acara/SPHPage";
-import POPage from "./berita-acara/POPage";
-import InvoicePage from "./berita-acara/InvoicePage";
+const BeritaAcaraPage = lazy(() => import("./BeritaAcaraPage"));
+const BAUFPage = lazy(() => import("./berita-acara/BAUFPage"));
+const BASTPage = lazy(() => import("./berita-acara/BASTPage"));
+const BAMPage = lazy(() => import("./berita-acara/BAMPage"));
+const SPPDPage = lazy(() => import("./berita-acara/SPPDPage"));
+const SPHPage = lazy(() => import("./berita-acara/SPHPage"));
+const POPage = lazy(() => import("./berita-acara/POPage"));
+const InvoicePage = lazy(() => import("./berita-acara/InvoicePage"));
 
 /* PEMBELIAN PURCHASING */
-import PembelianPage from "./PembelianPage";
+const PembelianPage = lazy(() => import("./PembelianPage"));
 
 /* LOGISTIK INVENTORY */
-import LogistikInventoryPage from "./LogistikInventoryPage";
-import LogistikFormBarangPage from "./LogistikFormBarangPage";
-import LogistikEditBarangPage from "./LogistikEditBarangPage";
+const LogistikInventoryPage = lazy(() => import("./LogistikInventoryPage"));
+const LogistikFormBarangPage = lazy(() => import("./LogistikFormBarangPage"));
+const LogistikEditBarangPage = lazy(() => import("./LogistikEditBarangPage"));
 
 /* ================= MAIN ================= */
 
@@ -183,7 +181,8 @@ export default function SuperAdminDashboard({ user, logout }) {
         />
 
         <div className="flex-1 p-3 sm:p-4 md:p-5 lg:p-6 xl:p-8 overflow-y-auto w-full max-w-full">
-          <Routes>
+          <Suspense fallback={<PageRouteFallback />}>
+            <Routes>
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard user={user} windowWidth={windowWidth} />} />
             <Route path="karyawan" element={<KaryawanPage />} />
@@ -341,7 +340,8 @@ export default function SuperAdminDashboard({ user, logout }) {
 
             {/* Fallback harus absolute biar tidak jadi /.../dashboard/dashboard */}
             <Route path="*" element={<Navigate to="/super_admin/dashboard" replace />} />
-          </Routes>
+            </Routes>
+          </Suspense>
         </div>
       </main>
     </div>
@@ -528,17 +528,7 @@ const Dashboard = ({ user, windowWidth }) => {
   const isDesktop = windowWidth >= 1024;
 
   if (loading) {
-    return (
-      <div className="space-y-4 p-4 sm:p-6">
-        <div className="h-28 animate-pulse rounded-2xl bg-slate-200/80" />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((k) => (
-            <div key={k} className="h-36 animate-pulse rounded-2xl bg-slate-200/70" />
-          ))}
-        </div>
-        <div className="h-40 animate-pulse rounded-2xl bg-slate-200/60" />
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   return (
@@ -582,7 +572,7 @@ const Dashboard = ({ user, windowWidth }) => {
             <DivisiCard
               key={div.slug}
               title={language === "en" ? `${div.name} Division` : `Divisi ${div.name}`}
-              image={div.card_image || "/images/IT Card.png"}
+              image={div.card_image || "/images/IT Card.webp"}
               count={
                 projek.filter(
                   (p) =>
@@ -1051,15 +1041,17 @@ const DivisiCard = ({
   isMobile,
   language = "id",
 }) => {
-  const defaultImage = image || "/images/IT Card.png";
+  const defaultImage = image || "/images/IT Card.webp";
 
   const innerContent = (
     <>
-      <img
+      <SkeletonImage
         src={defaultImage}
         alt={title}
+        loading="lazy"
         decoding="async"
-        className="h-36 sm:h-40 md:h-44 lg:h-48 xl:h-56 w-full object-cover group-hover:scale-110 transition duration-500"
+        wrapperClassName="h-36 sm:h-40 md:h-44 lg:h-48 xl:h-56 w-full"
+        className="h-full w-full object-cover group-hover:scale-110 transition duration-500"
       />
 
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent"></div>

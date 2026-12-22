@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import api from "../api/axiosConfig";
 import tokenManager from "../utils/tokenManager";
+import { compressImage } from "../utils/imageCompress";
+import { TableSkeleton } from "../components/ui/Skeleton";
 import {
   Plus,
   X,
@@ -425,10 +427,7 @@ export default function CutiPage() {
       {/* CONTENT */}
       <DashboardSurface className="overflow-hidden">
         {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center text-slate-500">
-            <Loader2 className="animate-spin" size={28} />
-            <p className="mt-3 text-sm">{tr("Memuat data...", "Loading data...")}</p>
-          </div>
+          <TableSkeleton rows={6} cols={5} />
         ) : error ? (
           <div className="py-16 flex flex-col items-center justify-center text-rose-600">
             <AlertCircle size={28} />
@@ -651,7 +650,11 @@ export default function CutiPage() {
               <input
                 type="file"
                 accept=".jpg,.jpeg,.png,.pdf,.doc,.docx"
-                onChange={(e) => setForm({ ...form, lampiran: e.target.files?.[0] || null, hapus_lampiran: false })}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0] || null;
+                  const ready = file ? await compressImage(file) : null;
+                  setForm((prev) => ({ ...prev, lampiran: ready, hapus_lampiran: false }));
+                }}
                 className="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 file:font-semibold hover:file:bg-slate-200 file:transition"
               />
               <p className="text-xs text-slate-400 mt-1.5">

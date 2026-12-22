@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../api/axiosConfig";
-import { DollarSign, Calendar, User, TrendingUp, Download, Search, X, FileText, ChevronRight } from "lucide-react";
+import { DollarSign, Calendar, User, TrendingUp, Download, Search, X, FileText, ChevronRight, FileSpreadsheet, Loader2 } from "lucide-react";
 import { saveAs } from 'file-saver';
 import { useI18n } from "../i18n";
 
@@ -974,17 +974,15 @@ export default React.memo(function RekapPerAkun({ user, onlyCurrentUser = false 
         </div>
 
         <button
+          type="button"
           onClick={handleExportCSV}
           disabled={dataByAkun.length === 0 || exportLoading}
-          className="flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-indigo-300 sm:px-4 sm:text-base"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {exportLoading ? (
-            <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-            </svg>
+            <Loader2 size={16} className="animate-spin" />
           ) : (
-            <Download size={16} />
+            <FileSpreadsheet size={16} />
           )}
           {exportLoading ? tr("Mengunduh...", "Downloading...") : tr("Export Excel", "Export Excel")}
         </button>

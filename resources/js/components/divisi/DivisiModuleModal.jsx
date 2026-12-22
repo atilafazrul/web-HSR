@@ -19,6 +19,7 @@ import {
   setCachedDivisis,
 } from "../../utils/divisiConfig.jsx";
 import { useI18n } from "../../i18n/index.jsx";
+import { compressImage } from "../../utils/imageCompress";
 
 export default function DivisiModuleModal({
   isOpen,
@@ -40,7 +41,7 @@ export default function DivisiModuleModal({
   const [subtitleId, setSubtitleId] = useState("");
   const [subtitleEn, setSubtitleEn] = useState("");
   const [iconKey, setIconKey] = useState("building");
-  const [cardImage, setCardImage] = useState("/images/IT Card.png");
+  const [cardImage, setCardImage] = useState("/images/IT Card.webp");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [isActive, setIsActive] = useState(true);
@@ -66,7 +67,7 @@ export default function DivisiModuleModal({
       setSubtitleId("");
       setSubtitleEn("");
       setIconKey("building");
-      setCardImage("/images/IT Card.png");
+      setCardImage("/images/IT Card.webp");
       setImageFile(null);
       setImagePreview(null);
       setIsActive(true);
@@ -88,7 +89,7 @@ export default function DivisiModuleModal({
     setSubtitleId(div.subtitle_id || "");
     setSubtitleEn(div.subtitle_en || "");
     setIconKey(div.icon_key || "building");
-    setCardImage(div.card_image || "/images/IT Card.png");
+    setCardImage(div.card_image || "/images/IT Card.webp");
     setImageFile(null);
     setImagePreview(null);
     setIsActive(div.is_active !== false);
@@ -136,11 +137,12 @@ export default function DivisiModuleModal({
     setCheckedModules(["inventory", "progres_pekerjaan", "archive_pekerjaan"]);
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setImageFile(file);
-    setImagePreview(URL.createObjectURL(file));
+    const compressed = await compressImage(file, 960, 768, 0.78);
+    setImageFile(compressed);
+    setImagePreview(URL.createObjectURL(compressed));
   };
 
   const currentEditingDivisi = divisis.find((d) => d.slug === selectedSlug);
@@ -600,7 +602,7 @@ export default function DivisiModuleModal({
                     />
                   </label>
                   {(imagePreview || cardImage) && (
-                    <img
+                    <img decoding="async" loading="lazy"
                       src={imagePreview || cardImage}
                       alt="Preview"
                       className="h-8 w-14 rounded-lg object-cover ring-1 ring-slate-200"

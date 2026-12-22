@@ -870,7 +870,7 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
             >
               <X size={18} />
             </button>
-            <img
+            <img decoding="async" loading="lazy"
               src={photoPreview.url}
               alt={tr("Lampiran biaya", "Expense attachment")}
               className="max-h-[70vh] w-full object-contain bg-slate-100"

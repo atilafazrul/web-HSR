@@ -440,7 +440,7 @@ export default function EditBarangPage() {
 
                 return (
                   <div key={it.id} className="relative w-full">
-                    <img
+                    <img decoding="async" loading="lazy"
                       src={src}
                       alt={`${tr("Foto", "Photo")} ${idx + 1}`}
                       className="w-full h-28 object-cover rounded-lg border bg-gray-50"

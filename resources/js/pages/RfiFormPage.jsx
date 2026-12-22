@@ -16,6 +16,8 @@ import tokenManager from "../utils/tokenManager";
 import { useNavigate, Link } from "react-router-dom";
 import { useI18n } from "../i18n/index.jsx";
 import { DashboardSurface } from "../components/dashboard/DashboardPrimitives.jsx";
+import { compressImage } from "../utils/imageCompress";
+import BackButton from "../components/ui/BackButton";
 
 const MAX_PIHAK = 7;
 const MAX_PERMINTAAN = 4;
@@ -166,12 +168,9 @@ export default function RfiFormPage() {
         <div className="pointer-events-none absolute -bottom-10 -left-4 h-28 w-28 rounded-full bg-emerald-300/10 blur-2xl" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Link
-              to={`${basePath}/kontraktor`}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 transition mb-2"
-            >
-              <ArrowLeft size={13} /> {tr("Kembali", "Back")}
-            </Link>
+            <BackButton to={`${basePath}/kontraktor`} className="mb-3">
+              {tr("Kembali", "Back")}
+            </BackButton>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600/90">
               {tr("Kontraktor · Dokumen", "Contractor · Document")}
             </p>
@@ -529,12 +528,16 @@ const DokumentasiRow = ({ index, data, onChange, onRemove, tr }) => {
           id={inputId}
           type="file"
           accept="image/jpeg,image/jpg,image/png"
-          onChange={(e) => onChange({ foto: e.target.files?.[0] || null })}
+          onChange={async (e) => {
+            const raw = e.target.files?.[0] || null;
+            const ready = raw ? await compressImage(raw) : null;
+            onChange({ foto: ready });
+          }}
           className="hidden"
         />
         {previewUrl ? (
           <div className="flex items-center gap-3 p-2 bg-white rounded-lg ring-1 ring-slate-200/70">
-            <img src={previewUrl} alt="preview" className="w-16 h-16 object-cover rounded-md" />
+            <img decoding="async" loading="lazy" src={previewUrl} alt="preview" className="w-16 h-16 object-cover rounded-md" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-slate-800 truncate">{data.foto.name}</p>
               <p className="text-xs text-slate-500">

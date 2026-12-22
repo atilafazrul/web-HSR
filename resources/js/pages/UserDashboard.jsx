@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Routes, Route, Navigate, useNavigate, useLocation, Link } from "react-router-dom";
 import {
   ListTodo,
@@ -30,18 +30,19 @@ import {
   buildDashboardKaryawanRows,
   getDashboardCurrentKaryawan,
 } from "../components/dashboard/DashboardPrimitives.jsx";
-import ITPage from "./ITPage";
-import ServicePage from "./ServicePage";
-import SalesPage from "./SalesPage";
-import KontraktorPage from "./KontraktorPage";
-import LogistikPage from "./LogistikPage";
-import PurchasingPage from "./PurchasingPage";
-import SIPLAHPage from "./SIPLAHPage";
-import ProjekKerjaPage from "./ProjekKerjaPage";
-import FotoProjekPage from "./FotoProjekPage";
-import Profile from "./Profile";
-import SettingsPage from "./SettingsPage";
-import DynamicDivisiPage from "./DynamicDivisiPage.jsx";
+const ITPage = lazy(() => import("./ITPage"));
+const ServicePage = lazy(() => import("./ServicePage"));
+const SalesPage = lazy(() => import("./SalesPage"));
+const KontraktorPage = lazy(() => import("./KontraktorPage"));
+const LogistikPage = lazy(() => import("./LogistikPage"));
+const PurchasingPage = lazy(() => import("./PurchasingPage"));
+const SIPLAHPage = lazy(() => import("./SIPLAHPage"));
+const ProjekKerjaPage = lazy(() => import("./ProjekKerjaPage"));
+const FotoProjekPage = lazy(() => import("./FotoProjekPage"));
+const Profile = lazy(() => import("./Profile"));
+const SettingsPage = lazy(() => import("./SettingsPage"));
+const DynamicDivisiPage = lazy(() => import("./DynamicDivisiPage.jsx"));
+import { PageRouteFallback } from "../components/ui/Skeleton";
 import { useDivisis } from "../utils/divisiConfig.jsx";
 import { useI18n } from "../i18n/index.jsx";
 
@@ -93,15 +94,15 @@ export default function UserDashboard({ user, logout }) {
   const getDivisiImage = (divisi) => {
     if (matchedDivisi?.card_image) return matchedDivisi.card_image;
     const imageMap = {
-      IT: "/images/IT Card.png",
-      Service: "/images/Card Service.png",
-      Sales: "/images/Card Sales.png",
-      Kontraktor: "/images/Kontraktor Card.png",
-      Logistik: "/images/logistik card.png",
-      Purchasing: "/images/Purchasing Card.png",
-      SIPLAH: "/images/Purchasing Card.png",
+      IT: "/images/IT Card.webp",
+      Service: "/images/Card Service.webp",
+      Sales: "/images/Card Sales.webp",
+      Kontraktor: "/images/Kontraktor Card.webp",
+      Logistik: "/images/logistik card.webp",
+      Purchasing: "/images/Purchasing Card.webp",
+      SIPLAH: "/images/Purchasing Card.webp",
     };
-    return imageMap[divisi] || "/images/IT Card.png";
+    return imageMap[divisi] || "/images/IT Card.webp";
   };
 
   const pageTitle = useMemo(() => {
@@ -209,7 +210,8 @@ export default function UserDashboard({ user, logout }) {
         />
 
         <div className="flex-1 p-4 sm:p-5 md:p-6 lg:p-8 overflow-y-auto w-full max-w-full">
-          <Routes>
+          <Suspense fallback={<PageRouteFallback />}>
+            <Routes>
             <Route path="/" element={<Navigate to="dashboard" replace />} />
             <Route
               path="dashboard"
@@ -225,7 +227,7 @@ export default function UserDashboard({ user, logout }) {
                     className="group relative block cursor-pointer overflow-hidden rounded-3xl shadow-xl ring-1 ring-slate-900/10 transition duration-300 hover:-translate-y-1 hover:shadow-2xl sm:hover:-translate-y-2"
                   >
                     <div className="relative h-72 sm:h-80 md:h-96 w-full">
-                      <img
+                      <img decoding="async" loading="lazy"
                         src={getDivisiImage(currentDivisi)}
                         alt={`Divisi ${currentDivisi}`}
                         className="absolute inset-0 h-full w-full object-cover object-[center_45%] group-hover:scale-110 transition duration-500"
@@ -538,7 +540,8 @@ export default function UserDashboard({ user, logout }) {
             <Route path="profile" element={<Profile user={user} logout={logout} />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/user/dashboard" replace />} />
-          </Routes>
+            </Routes>
+          </Suspense>
         </div>
       </main>
     </div>

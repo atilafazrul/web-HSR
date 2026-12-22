@@ -156,7 +156,7 @@ export const BASTHistory = ({
                       <div className="rounded-lg border bg-gray-50 p-3">
                         <p className="text-xs text-gray-500 mb-2">PT HSR</p>
                         {selectedItem.ttd_hsr && (
-                          <img src={selectedItem.ttd_hsr} alt="Tanda tangan HSR" className="max-h-24 w-full object-contain bg-white rounded border mb-2" />
+                          <img decoding="async" loading="lazy" src={selectedItem.ttd_hsr} alt="Tanda tangan HSR" className="max-h-24 w-full object-contain bg-white rounded border mb-2" />
                         )}
                         {selectedItem.nama_ttd_hsr && (
                           <p className="text-sm font-medium text-center">({selectedItem.nama_ttd_hsr})</p>
@@ -167,7 +167,7 @@ export const BASTHistory = ({
                       <div className="rounded-lg border bg-gray-50 p-3">
                         <p className="text-xs text-gray-500 mb-2">{tr("Klien", "Client")}</p>
                         {selectedItem.ttd_klien && (
-                          <img src={selectedItem.ttd_klien} alt="Tanda tangan klien" className="max-h-24 w-full object-contain bg-white rounded border mb-2" />
+                          <img decoding="async" loading="lazy" src={selectedItem.ttd_klien} alt="Tanda tangan klien" className="max-h-24 w-full object-contain bg-white rounded border mb-2" />
                         )}
                         {selectedItem.nama_ttd_klien && (
                           <p className="text-sm font-medium text-center">({selectedItem.nama_ttd_klien})</p>

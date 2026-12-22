@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { TableSkeleton } from "../components/ui/Skeleton";
 import {
   Wallet,
   Receipt,
@@ -577,10 +578,7 @@ export default function TargetPage() {
       {/* TABLE / LIST */}
       <DashboardSurface className="overflow-hidden">
         {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center text-slate-500">
-            <Loader2 className="animate-spin" size={28} />
-            <p className="mt-3 text-sm">{tr("Memuat data...", "Loading data...")}</p>
-          </div>
+          <TableSkeleton rows={6} cols={6} />
         ) : error ? (
           <div className="py-16 flex flex-col items-center justify-center text-rose-600">
             <AlertCircle size={28} />

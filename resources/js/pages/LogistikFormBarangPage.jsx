@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axiosConfig";
 import { useI18n } from "../i18n";
+import { compressImage } from "../utils/imageCompress";
 
 export default function LogistikFormBarangPage() {
   const { language } = useI18n();
@@ -33,7 +34,7 @@ export default function LogistikFormBarangPage() {
 
   /* ================= HANDLE CHANGE ================= */
 
-  const handleChange = (e) => {
+  const handleChange = async (e) => {
 
     const { name, value, files } = e.target;
 
@@ -45,14 +46,16 @@ export default function LogistikFormBarangPage() {
         alert(tr("Maksimal 6 foto ❗", "Maximum 6 photos ❗"));
       }
 
+      const compressed = await Promise.all(limited.map((f) => compressImage(f)));
+
       setForm((prev) => ({
         ...prev,
-        fotos: limited,
+        fotos: compressed,
       }));
 
       setPreviews((prev) => {
         prev.forEach((u) => URL.revokeObjectURL(u));
-        return limited.map((f) => URL.createObjectURL(f));
+        return compressed.map((f) => URL.createObjectURL(f));
       });
 
     } else {
@@ -202,7 +205,7 @@ export default function LogistikFormBarangPage() {
           {previews.length > 0 && (
             <div className="mt-3 grid grid-cols-3 gap-2">
               {previews.map((src, idx) => (
-                <img
+                <img decoding="async" loading="lazy"
                   key={idx}
                   src={src}
                   alt={`Preview ${idx + 1}`}
