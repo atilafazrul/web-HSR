@@ -359,7 +359,7 @@ export default function Sidebar({
                       >
                         <SidebarItem
                           icon={<Plus size={16} className="text-indigo-400" />}
-                          text={language === "en" ? "+ Add / Edit Division" : "+ Tambah / Atur Divisi"}
+                          text={language === "en" ? "+ Add / Edit Division" : " Tambah / Atur Divisi"}
                           active={false}
                           expanded={expanded}
                           isMobile={isMobile}

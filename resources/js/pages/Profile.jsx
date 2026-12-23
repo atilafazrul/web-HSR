@@ -584,7 +584,7 @@ export default function Profile({ user, logout, onProfileUpdate }) {
       <input ref={fileInputRef} type="file" hidden accept="image/*" onChange={handleFileChange} />
       <input ref={coverInputRef} type="file" hidden accept="image/*" onChange={handleCoverChange} />
 
-      <div className="max-w-6xl mx-auto px-3 sm:px-4 py-6 md:py-12">
+      <div className="max-w-6xl mx-auto px-2 sm:px-4 py-3 sm:py-6 md:py-10">
 
         {/* Alert Messages */}
         {error && (
@@ -621,18 +621,18 @@ export default function Profile({ user, logout, onProfileUpdate }) {
             <div className="pointer-events-none absolute inset-0 backdrop-blur-[0.5px]" />
 
             {/* Quick Action Buttons: Ganti Background Cover & Reset */}
-            <div className="absolute top-4 right-4 sm:top-5 sm:right-6 z-10 flex items-center gap-2">
+            <div className="absolute top-3 right-3 sm:top-4 sm:right-5 z-10 flex items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={handleCoverClick}
                 disabled={uploadingCover}
-                className="inline-flex items-center gap-2 rounded-full bg-white/20 hover:bg-white/35 active:scale-95 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur-md border border-white/30 transition duration-200"
+                className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-white/20 hover:bg-white/35 active:scale-95 px-3 py-1.5 sm:px-3.5 text-[11px] sm:text-xs font-semibold text-white shadow-lg backdrop-blur-md border border-white/30 transition duration-200 whitespace-nowrap"
                 title={tr("Ganti gambar background cover", "Change cover background image")}
               >
                 {uploadingCover ? (
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
                 ) : (
-                  <Image size={14} className="text-white" />
+                  <Image size={13} className="text-white shrink-0" />
                 )}
                 <span>{uploadingCover ? tr("Mengunggah...", "Uploading...") : tr("Ganti Background", "Change Background")}</span>
               </button>
@@ -650,7 +650,7 @@ export default function Profile({ user, logout, onProfileUpdate }) {
               )}
             </div>
 
-            <div className="relative px-4 pb-8 pt-10 sm:px-6 md:px-8">
+            <div className="relative px-4 pb-6 pt-16 sm:px-6 sm:pb-8 sm:pt-14 md:px-8 md:pt-12">
               <div className="relative flex flex-col items-center gap-4 md:flex-row md:items-end">
                 <div className="relative shrink-0">
                   {photoUrl ? (
@@ -703,34 +703,34 @@ export default function Profile({ user, logout, onProfileUpdate }) {
                   </div>
                 </div>
 
-                <div className="w-full md:w-auto flex flex-wrap items-center gap-2">
+                <div className="w-full md:w-auto">
                   {!isEditing ? (
-                    <>
+                    <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
                       <button
                         onClick={handleEdit}
-                        className="inline-flex flex-1 md:flex-initial items-center justify-center gap-2 rounded-full bg-white/20 hover:bg-white/30 border border-white/25 px-5 py-2.5 text-sm font-semibold text-white shadow-lg backdrop-blur-md transition active:scale-95"
+                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-white/20 hover:bg-white/30 border border-white/25 px-3 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg backdrop-blur-md transition active:scale-95 whitespace-nowrap"
                       >
-                        <Edit2 size={16} />
-                        {tr("Edit Profile", "Edit Profile")}
+                        <Edit2 size={14} className="shrink-0 sm:w-4 sm:h-4" />
+                        <span>{tr("Edit Profile", "Edit Profile")}</span>
                       </button>
                       <button
                         onClick={() => setActiveTab("security")}
-                        className={`inline-flex flex-1 md:flex-initial items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold backdrop-blur-md border transition active:scale-95 ${activeTab === "security"
+                        className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full px-3 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold backdrop-blur-md border transition active:scale-95 whitespace-nowrap ${activeTab === "security"
                             ? "bg-purple-600 border-purple-400 text-white shadow-lg shadow-purple-600/40"
                             : "bg-white/20 hover:bg-white/30 border-white/25 text-white shadow-lg"
                           }`}
                       >
-                        <KeyRound size={16} />
-                        {tr("Reset Password", "Reset Password")}
+                        <KeyRound size={14} className="shrink-0 sm:w-4 sm:h-4" />
+                        <span>{tr("Reset Password", "Reset Password")}</span>
                       </button>
-                    </>
+                    </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-2 md:flex w-full md:w-auto">
-                      <button onClick={handleCancel} className="inline-flex items-center justify-center gap-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition">
-                        <X size={16} /> {tr("Batal", "Cancel")}
+                      <button onClick={handleCancel} className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-md transition whitespace-nowrap">
+                        <X size={15} /> {tr("Batal", "Cancel")}
                       </button>
-                      <button onClick={handleSave} disabled={loading} className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-500/80 hover:bg-emerald-500 border border-emerald-400 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition disabled:opacity-60 shadow-lg shadow-emerald-500/30">
-                        <Save size={16} /> {loading ? tr("Menyimpan...", "Saving...") : tr("Simpan", "Save")}
+                      <button onClick={handleSave} disabled={loading} className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-emerald-500/80 hover:bg-emerald-500 border border-emerald-400 px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-md transition disabled:opacity-60 shadow-lg shadow-emerald-500/30 whitespace-nowrap">
+                        <Save size={15} /> {loading ? tr("Menyimpan...", "Saving...") : tr("Simpan", "Save")}
                       </button>
                     </div>
                   )}
@@ -740,21 +740,21 @@ export default function Profile({ user, logout, onProfileUpdate }) {
           </div>
 
           {/* Tab Navigation */}
-          <div className="border-b border-gray-200 px-4 md:px-8">
-            <div className="flex gap-6 overflow-x-auto sidebar-no-scrollbar">
+          <div className="border-b border-gray-200 px-3 sm:px-6 md:px-8">
+            <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-6 overflow-x-auto sidebar-no-scrollbar">
               {tabs.map(tab => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 py-3 border-b-2 transition-all whitespace-nowrap text-sm font-medium ${activeTab === tab.id
+                  className={`flex items-center gap-1.5 sm:gap-2 py-3 border-b-2 transition-all whitespace-nowrap text-xs sm:text-sm font-medium shrink-0 ${activeTab === tab.id
                     ? "border-purple-600 text-purple-600"
                     : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                     }`}
                 >
                   {tab.icon}
-                  {tab.label}
+                  <span>{tab.label}</span>
                   {tab.badge > 0 && (
-                    <span className="ml-1 px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs">
+                    <span className="ml-0.5 px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-full text-[10px] sm:text-xs">
                       {tab.badge}
                     </span>
                   )}
@@ -764,11 +764,11 @@ export default function Profile({ user, logout, onProfileUpdate }) {
           </div>
 
           {/* Tab Content */}
-          <div className="p-6 md:p-8">
+          <div className="p-3.5 sm:p-6 md:p-8">
             {activeTab === "personal" && (
-                <div className="space-y-8">
+                <div className="space-y-5 sm:space-y-8">
                   {/* SECTION 1: DATA PRIBADI */}
-                  <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xs">
+                  <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-6 shadow-2xs">
                     <div className="mb-5 flex items-center gap-2.5 border-b border-slate-100 pb-3">
                       <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
                         <User size={17} />

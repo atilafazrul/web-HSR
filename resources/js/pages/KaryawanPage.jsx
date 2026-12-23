@@ -319,7 +319,7 @@ export default function KaryawanPage() {
               {trText("Kelola Karyawan", "Manage Employees")}
             </h1>
             <p className="text-slate-500 text-sm mt-1">
-              {trText("Kelola data lengkap seluruh karyawan perusahaan dengan antarmuka glassmorphism", "Manage complete company employee data with glassmorphism interface")}
+              {trText("Kelola data lengkap seluruh karyawan perusahaan", "Manage complete company employee data with glassmorphism interface")}
             </p>
           </div>
 
@@ -638,11 +638,10 @@ const EmployeeCard = ({ employee, onView, onEdit, onDelete, onToggleActive, canT
 
           {/* 2. Icon Role (Tanpa Tulisan) */}
           <div
-            className={`group/tooltip relative flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-md transition-all duration-200 hover:scale-110 hover:z-50 cursor-default ${
-              isAdmin
-                ? "border-amber-300/80 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25"
-                : "border-indigo-200/80 bg-indigo-500/15 text-indigo-700 hover:bg-indigo-500/25"
-            }`}
+            className={`group/tooltip relative flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-md transition-all duration-200 hover:scale-110 hover:z-50 cursor-default ${isAdmin
+              ? "border-amber-300/80 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25"
+              : "border-indigo-200/80 bg-indigo-500/15 text-indigo-700 hover:bg-indigo-500/25"
+              }`}
           >
             <Briefcase size={15} />
             <span className="pointer-events-none absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900/95 px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-xl backdrop-blur-md transition-all duration-150 group-hover/tooltip:opacity-100 group-hover/tooltip:-translate-y-0.5 z-50">
@@ -653,11 +652,10 @@ const EmployeeCard = ({ employee, onView, onEdit, onDelete, onToggleActive, canT
 
           {/* 3. Icon Status / Akun Aktif (Tanpa Tulisan) */}
           <div
-            className={`group/tooltip relative flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-md transition-all duration-200 hover:scale-110 hover:z-50 cursor-default ${
-              isActive
-                ? "border-emerald-300/80 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25"
-                : "border-rose-300/80 bg-rose-500/15 text-rose-700 hover:bg-rose-500/25"
-            }`}
+            className={`group/tooltip relative flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-md transition-all duration-200 hover:scale-110 hover:z-50 cursor-default ${isActive
+              ? "border-emerald-300/80 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25"
+              : "border-rose-300/80 bg-rose-500/15 text-rose-700 hover:bg-rose-500/25"
+              }`}
           >
             <Power size={15} />
             <span className="pointer-events-none absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900/95 px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-xl backdrop-blur-md transition-all duration-150 group-hover/tooltip:opacity-100 group-hover/tooltip:-translate-y-0.5 z-50">
@@ -672,11 +670,10 @@ const EmployeeCard = ({ employee, onView, onEdit, onDelete, onToggleActive, canT
           <button
             type="button"
             onClick={handleCopyEmail}
-            className={`group/email relative flex w-full items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all duration-200 cursor-pointer select-all ${
-              copiedEmail
-                ? "border-emerald-300 bg-emerald-50 text-emerald-700 shadow-xs"
-                : "border-slate-200/70 bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-800 hover:border-slate-300 shadow-2xs"
-            }`}
+            className={`group/email relative flex w-full items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all duration-200 cursor-pointer select-all ${copiedEmail
+              ? "border-emerald-300 bg-emerald-50 text-emerald-700 shadow-xs"
+              : "border-slate-200/70 bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-800 hover:border-slate-300 shadow-2xs"
+              }`}
           >
             {copiedEmail ? (
               <>
@@ -748,9 +745,8 @@ const ActionButton = ({ icon, onClick, color, variant = "default", tooltip }) =>
     <button
       type="button"
       onClick={onClick}
-      className={`group/actbtn relative flex items-center justify-center transition-all duration-200 active:scale-95 hover:z-40 ${
-        isCardVariant ? `h-9 ${className}` : `h-9 w-9 rounded-full ${className}`
-      }`}
+      className={`group/actbtn relative flex items-center justify-center transition-all duration-200 active:scale-95 hover:z-40 ${isCardVariant ? `h-9 ${className}` : `h-9 w-9 rounded-full ${className}`
+        }`}
     >
       {icon}
       {tooltip && (

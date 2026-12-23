@@ -11,7 +11,9 @@ return new class extends Migration
     public function up(): void
     {
         // Ubah enum status dari ['Proses', 'Diterima'] ke ['Dipesan', 'Dikirim', 'Diterima']
-        DB::statement("ALTER TABLE pembelians MODIFY COLUMN status ENUM('Dipesan', 'Dikirim', 'Diterima') NOT NULL DEFAULT 'Dipesan'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE pembelians MODIFY COLUMN status ENUM('Dipesan', 'Dikirim', 'Diterima') NOT NULL DEFAULT 'Dipesan'");
+        }
     }
 
     /**
@@ -20,6 +22,8 @@ return new class extends Migration
     public function down(): void
     {
         // Kembalikan enum status ke ['Proses', 'Diterima']
-        DB::statement("ALTER TABLE pembelians MODIFY COLUMN status ENUM('Proses', 'Diterima') NOT NULL DEFAULT 'Proses'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE pembelians MODIFY COLUMN status ENUM('Proses', 'Diterima') NOT NULL DEFAULT 'Proses'");
+        }
     }
 };
