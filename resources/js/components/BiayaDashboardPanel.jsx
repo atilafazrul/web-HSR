@@ -73,9 +73,9 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
   const [savingEdit, setSavingEdit] = useState(false);
 
   const [form, setForm] = useState({
-    jalan: { nominal: "", keterangan: "", photoFiles: [] },
-    pengeluaran: { nominal: "", keterangan: "", photoFiles: [] },
-    reimbursment: { nominal: "", keterangan: "", photoFiles: [] },
+    jalan: { divisi: "", nominal: "", keterangan: "", photoFiles: [] },
+    pengeluaran: { divisi: "", nominal: "", keterangan: "", photoFiles: [] },
+    reimbursment: { divisi: "", nominal: "", keterangan: "", photoFiles: [] },
   });
   const jalanPhotoInputRef = useRef(null);
   const pengeluaranPhotoInputRef = useRef(null);
@@ -124,7 +124,10 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
   };
 
   const [editingId, setEditingId] = useState(null);
+  const [daftarDivisi, setDaftarDivisi] = useState([]);
+  const [gagalDivisi, setGagalDivisi] = useState(false);
   const [editForm, setEditForm] = useState({
+    divisi: "",
     nominal: "",
     keterangan: "",
     photoFiles: [],
@@ -155,6 +158,34 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
   useEffect(() => {
     fetchAll();
   }, [scopeUserId]);
+
+  useEffect(() => {
+    let aktif = true;
+    api
+      .get("/dashboard-biaya/daftar-divisi")
+      .then((res) => aktif && setDaftarDivisi(res.data?.data || []))
+      .catch((err) => {
+        console.error("Gagal load daftar divisi", err);
+        if (aktif) setGagalDivisi(true);
+      });
+    return () => {
+      aktif = false;
+    };
+  }, []);
+
+  const pilihanDivisi = (terpilih) => (
+    <>
+      <option value="">
+        {gagalDivisi
+          ? tr("Gagal memuat divisi, muat ulang halaman", "Failed to load divisions, reload the page")
+          : tr("Biaya untuk divisi…", "Cost for division…")}
+      </option>
+      {terpilih && !daftarDivisi.includes(terpilih) ? <option value={terpilih}>{terpilih}</option> : null}
+      {daftarDivisi.map((d) => (
+        <option key={d} value={d}>{d}</option>
+      ))}
+    </>
+  );
 
   // Simpan ID dari query notifikasi, lalu bersihkan URL.
   useEffect(() => {
@@ -235,6 +266,10 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
   const submitKategori = async (kategori) => {
     if (isSubmittingKategori(kategori)) return; // Cegah submit ganda (double-click) yang bisa menyimpan data dobel.
     const row = form[kategori];
+    if (!row.divisi) {
+      alert(tr("Pilih dulu biaya ini untuk divisi mana", "Choose which division this cost is for"));
+      return;
+    }
     const nominal = parseRibuanId(row.nominal);
     if (!nominal || nominal <= 0) {
       alert(tr("Nominal harus lebih dari 0", "Amount must be greater than 0"));
@@ -256,6 +291,7 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
       if (kategoriWithPhotos(kategori)) {
         const fd = new FormData();
         fd.append("kategori", kategori);
+        fd.append("divisi", row.divisi);
         fd.append("nominal", String(nominal));
         fd.append("keterangan", row.keterangan || "");
         (row.photoFiles || []).forEach((file) => fd.append("photos[]", file));
@@ -271,15 +307,16 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
         }
         setForm((p) => ({
           ...p,
-          [kategori]: { nominal: "", keterangan: "", photoFiles: [] },
+          [kategori]: { divisi: "", nominal: "", keterangan: "", photoFiles: [] },
         }));
       } else {
         await api.post("/dashboard-biaya", {
           kategori,
+          divisi: row.divisi,
           nominal,
           keterangan: row.keterangan || "",
         });
-        setForm((p) => ({ ...p, [kategori]: { nominal: "", keterangan: "" } }));
+        setForm((p) => ({ ...p, [kategori]: { divisi: "", nominal: "", keterangan: "" } }));
       }
       fetchAll();
     } catch (err) {
@@ -328,7 +365,7 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
         await api.delete(`/dashboard-biaya/${row.id}`);
         if (editingId === row.id) {
           setEditingId(null);
-          setEditForm({ nominal: "", keterangan: "", photoFiles: [] });
+          setEditForm({ divisi: "", nominal: "", keterangan: "", photoFiles: [] });
         }
         fetchAll();
       } else {
@@ -363,6 +400,7 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
   const startEdit = (row) => {
     setEditingId(row.id);
     setEditForm({
+      divisi: row.divisi || "",
       nominal: nominalApiToInput(row.nominal) || formatRibuanId(String(Math.round(Number(row.nominal || 0)))),
       keterangan: row.keterangan || "",
       photoFiles: [],
@@ -372,7 +410,7 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
 
   const cancelEdit = () => {
     setEditingId(null);
-    setEditForm({ nominal: "", keterangan: "", photoFiles: [] });
+    setEditForm({ divisi: "", nominal: "", keterangan: "", photoFiles: [] });
     if (editPhotoInputRef.current) editPhotoInputRef.current.value = "";
   };
 
@@ -382,6 +420,10 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
     const nominal = parseRibuanId(editForm.nominal);
     if (!row.is_lunas && (!nominal || nominal <= 0)) {
       alert(tr("Nominal harus lebih dari 0", "Amount must be greater than 0"));
+      return;
+    }
+    if (!row.is_lunas && !editForm.divisi) {
+      alert(tr("Pilih dulu biaya ini untuk divisi mana", "Choose which division this cost is for"));
       return;
     }
     setSavingEdit(true);
@@ -399,6 +441,9 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
       };
       if (!row.is_lunas) {
         payload.nominal = nominal;
+      }
+      if (editForm.divisi && editForm.divisi !== row.divisi) {
+        payload.divisi = editForm.divisi;
       }
       await api.patch(`/dashboard-biaya/${row.id}`, payload);
       cancelEdit();
@@ -436,6 +481,15 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
           >
             {editingId === row.id ? (
               <div className="space-y-2">
+                <select
+                  aria-label={tr("Biaya untuk divisi", "Cost for division")}
+                  value={editForm.divisi}
+                  onChange={(e) => setEditForm((f) => ({ ...f, divisi: e.target.value }))}
+                  disabled={row.is_lunas && !isSuperAdmin}
+                  className="w-full rounded-lg border border-slate-200 bg-white p-2 text-sm focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+                >
+                  {pilihanDivisi(editForm.divisi)}
+                </select>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -492,6 +546,9 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
                   <span className="font-semibold text-slate-600">{row.creator_name || row.updater_name || "-"}</span>, {formatDateTime(row.created_at)}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600">
+                    {row.divisi || tr("Tanpa Divisi", "No Division")}
+                  </span>
                   {isSuperAdmin ? (
                     <button
                       type="button"
@@ -573,7 +630,7 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
                 {tr("Biaya Diluar Projek", "Non-Project Costs")}
               </h3>
               <p className="mt-0.5 max-w-xl text-xs text-slate-500 sm:text-sm">
-                {tr("Catat biaya per kategori; kelola status lunas di bawah.", "Record costs per category; manage paid status below.")}
+                {tr("Pilih divisi yang menanggung biayanya, bukan divisi akun Anda.", "Choose the division that bears the cost, not your account's division.")}
               </p>
             </div>
           </div>
@@ -589,6 +646,16 @@ export default function BiayaDashboardPanel({ user, showInput = true, scopeUserI
                 <p className="mb-3 text-sm font-bold text-slate-800">
                   {tr(k.label, k.key === "jalan" ? "Travel Cost" : k.key === "pengeluaran" ? "Expense Cost" : "Reimbursement Cost")}
                 </p>
+                <select
+                  aria-label={tr("Biaya untuk divisi", "Cost for division")}
+                  value={form[k.key].divisi}
+                  onChange={(e) =>
+                    setForm((p) => ({ ...p, [k.key]: { ...p[k.key], divisi: e.target.value } }))
+                  }
+                  className="mb-2 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-sm shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
+                >
+                  {pilihanDivisi(form[k.key].divisi)}
+                </select>
                 <input
                   type="text"
                   inputMode="numeric"
