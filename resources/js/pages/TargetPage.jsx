@@ -19,7 +19,11 @@ import {
   Pencil,
   Plus,
   Trash2,
+  MapPin,
+  Users,
+  RotateCcw,
 } from "lucide-react";
+import { createPortal } from "react-dom";
 import { PieChart, Pie, Cell } from "recharts";
 import api from "../api/axiosConfig";
 import { useI18n } from "../i18n/index.jsx";
@@ -61,6 +65,18 @@ const PROJECTS_PER_VIEW = 5;
 const TANPA_DIVISI = "Tanpa Divisi";
 const PROFIT_CHART_SIZE = 180;
 
+/** Tahun projek menurut tanggal mulainya */
+const tahunProjek = (p) => String(p?.start_date || "").slice(0, 4);
+
+const isSelesai = (p) => String(p?.status || "").trim().toLowerCase() === "selesai";
+
+/** Status terakhir sebelum "Selesai", dipakai saat projek dibuka lagi */
+const statusSebelumSelesai = (p) => {
+  const history = Array.isArray(p?.status_history) ? p.status_history : [];
+  const last = [...history].reverse().find((h) => h?.status && !isSelesai(h));
+  return last?.status || "Proses Pekerjaan";
+};
+
 const formatTanggal = (d, locale = "id-ID") => {
   if (!d) return "-";
   try {
@@ -91,11 +107,32 @@ export default function TargetPage() {
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [filterDivisi, setFilterDivisi] = useState("");
+  const [filterTahun, setFilterTahun] = useState("");
 
   // map projek_id -> [{ localId, id, nominal, keterangan }]
   const [poInputs, setPoInputs] = useState({});
   // map `${projekId}:${localId}` -> "idle" | "saving" | "saved" | "error"
   const [saveState, setSaveState] = useState({});
+
+  // { projek, status } yang menunggu konfirmasi di modal
+  const [statusConfirm, setStatusConfirm] = useState(null);
+  const [statusSaving, setStatusSaving] = useState(false);
+  const [statusError, setStatusError] = useState("");
+
+  const user = useMemo(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user"));
+    } catch {
+      return null;
+    }
+  }, []);
+
+  // Sama dengan aturan edit di menu Projek Pekerjaan
+  const canChangeStatus = (p) => {
+    const key = (v) => String(v || "").trim().toLowerCase();
+    if (user?.role === "super_admin") return true;
+    return user?.role === "admin" && key(p?.divisi) !== "" && key(p?.divisi) === key(user?.divisi);
+  };
 
   const emptyPoRow = () => ({
     localId: `new-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -331,6 +368,40 @@ export default function TargetPage() {
     }
   };
 
+  const askStatusChange = (p) => {
+    setStatusError("");
+    setStatusConfirm({ projek: p, status: isSelesai(p) ? statusSebelumSelesai(p) : "Selesai" });
+  };
+
+  const submitStatusChange = async () => {
+    if (!statusConfirm || statusSaving) return;
+    const { projek: target, status } = statusConfirm;
+    setStatusSaving(true);
+    setStatusError("");
+    try {
+      const res = await api.patch(`/projek-kerja/${target.id}/status`, { status });
+      const updated = res.data?.data || {};
+      setProjek((prev) =>
+        prev.map((p) =>
+          p.id === target.id
+            ? {
+                ...p,
+                status: updated.status ?? status,
+                status_history: updated.status_history ?? p.status_history,
+                is_archived: updated.is_archived ?? status === "Selesai",
+              }
+            : p
+        )
+      );
+      setStatusConfirm(null);
+    } catch (err) {
+      console.error(err);
+      setStatusError(err.response?.data?.message || tr("Gagal mengubah status projek", "Failed to change project status"));
+    } finally {
+      setStatusSaving(false);
+    }
+  };
+
   /* ================= DERIVED ================= */
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -342,12 +413,16 @@ export default function TargetPage() {
         (p.alamat || "").toLowerCase().includes(term);
       const matchStatus = !filterStatus || p.status === filterStatus;
       const matchDivisi = !filterDivisi || p.divisi === filterDivisi;
-      return matchSearch && matchStatus && matchDivisi;
+      const matchTahun = !filterTahun || tahunProjek(p) === filterTahun;
+      return matchSearch && matchStatus && matchDivisi && matchTahun;
     });
-  }, [projek, search, filterStatus, filterDivisi]);
+  }, [projek, search, filterStatus, filterDivisi, filterTahun]);
 
   const biayaLuarTampil = useMemo(() => {
-    const rows = Array.isArray(biayaLuarProjek?.by_divisi) ? biayaLuarProjek.by_divisi : [];
+    const sumber = filterTahun
+      ? (biayaLuarProjek?.by_tahun || []).find((t) => String(t.tahun) === filterTahun)
+      : biayaLuarProjek;
+    const rows = Array.isArray(sumber?.by_divisi) ? sumber.by_divisi : [];
     const sumTotal = (list) => list.reduce((s, row) => s + (Number(row.total) || 0), 0);
     if (!filterDivisi) {
       return { by_divisi: rows, grand_total: sumTotal(rows), tanpa_divisi: 0 };
@@ -359,7 +434,7 @@ export default function TargetPage() {
       grand_total: sumTotal(matched),
       tanpa_divisi: sumTotal(rows.filter((row) => row.divisi === TANPA_DIVISI)),
     };
-  }, [biayaLuarProjek, filterDivisi]);
+  }, [biayaLuarProjek, filterDivisi, filterTahun]);
 
   // Biaya luar projek tidak punya status/nama projek, jadi tidak bisa ikut disaring.
   // Saat filter itu aktif, margin dihitung dari projek yang tampil saja (tanpa biaya luar).
@@ -408,6 +483,13 @@ export default function TargetPage() {
     return Array.from(set).sort();
   }, [projek]);
 
+  const tahunOptions = useMemo(() => {
+    const set = new Set([String(new Date().getFullYear())]);
+    projek.forEach((p) => /^\d{4}$/.test(tahunProjek(p)) && set.add(tahunProjek(p)));
+    (biayaLuarProjek?.by_tahun || []).forEach((t) => set.add(String(t.tahun)));
+    return Array.from(set).sort().reverse();
+  }, [projek, biayaLuarProjek]);
+
   const projectSlides = useMemo(() => {
     const chunks = [];
     for (let i = 0; i < filtered.length; i += PROJECTS_PER_VIEW) {
@@ -422,7 +504,12 @@ export default function TargetPage() {
   useEffect(() => {
     setProjectSlide(0);
     projectCarouselRef.current?.scrollTo({ left: 0, behavior: "auto" });
-  }, [search, filterStatus, filterDivisi, filtered.length]);
+  }, [search, filterStatus, filterDivisi, filterTahun]);
+
+  // Daftar bisa memendek saat projek diselesaikan; tetap di slide yang sama selama masih ada.
+  useEffect(() => {
+    setProjectSlide((cur) => Math.max(0, Math.min(cur, projectSlideCount - 1)));
+  }, [projectSlideCount]);
 
   const scrollToProjectSlide = (index) => {
     const el = projectCarouselRef.current;
@@ -478,6 +565,7 @@ export default function TargetPage() {
           </p>
           <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             {tr("Target & Profit Projek", "Project Target & Profit")}
+            {filterTahun ? ` ${filterTahun}` : ""}
           </h1>
           <div className="mt-3 h-1 w-12 rounded-full bg-indigo-500/80" />
         </div>
@@ -544,7 +632,20 @@ export default function TargetPage() {
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <FilterSelect
+            label={tr("Tahun", "Year")}
+            icon={Calendar}
+            value={filterTahun}
+            onChange={setFilterTahun}
+          >
+            <option value="">{tr("Semua tahun", "All years")}</option>
+            {tahunOptions.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </FilterSelect>
           <FilterSelect
             label={tr("Divisi", "Division")}
             icon={Building2}
@@ -572,6 +673,14 @@ export default function TargetPage() {
             ))}
           </FilterSelect>
         </div>
+        {filterTahun ? (
+          <p className="mt-3 text-xs text-slate-600">
+            {tr(
+              "PO dan biaya projek dihitung penuh di tahun mulai projek. Biaya luar projek dihitung menurut tanggal input.",
+              "Project POs and costs count fully in the year the project started. Off-project costs count by entry date."
+            )}
+          </p>
+        ) : null}
       </DashboardSurface>
 
       {/* TABLE / LIST */}
@@ -665,6 +774,7 @@ export default function TargetPage() {
                           onPoNominalChange={(idx, v) => handlePoNominalChange(p.id, idx, v)}
                           onPoKeteranganChange={(idx, v) => handlePoKeteranganChange(p.id, idx, v)}
                           onPoSave={(idx) => savePoRow(p.id, idx)}
+                          onStatusChange={canChangeStatus(p) ? () => askStatusChange(p) : null}
                           dateLocale={dateLocale}
                           tr={tr}
                         />
@@ -732,6 +842,18 @@ export default function TargetPage() {
           </>
         )}
       </DashboardSurface>
+
+      {statusConfirm ? (
+        <StatusConfirmModal
+          projek={statusConfirm.projek}
+          status={statusConfirm.status}
+          saving={statusSaving}
+          error={statusError}
+          onCancel={() => setStatusConfirm(null)}
+          onConfirm={submitStatusChange}
+          tr={tr}
+        />
+      ) : null}
     </div>
   );
 }
@@ -759,6 +881,94 @@ const FilterSelect = ({ label, icon: Icon, value, onChange, children }) => (
     </div>
   </div>
 );
+
+const StatusConfirmModal = ({ projek, status, saving, error, onCancel, onConfirm, tr }) => {
+  const selesaikan = status === "Selesai";
+  const po = Number(projek.nominal_po) || 0;
+  const biaya = Number(projek.total_biaya) || 0;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+      onClick={() => !saving && onCancel()}
+      onKeyDown={(e) => e.key === "Escape" && !saving && onCancel()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="status-confirm-title"
+        className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 id="status-confirm-title" className="text-base font-bold text-slate-900">
+          {selesaikan ? tr("Selesaikan projek ini?", "Complete this project?") : tr("Buka lagi projek ini?", "Reopen this project?")}
+        </h2>
+        <p className="mt-2 text-sm font-semibold text-slate-800 break-words [overflow-wrap:anywhere]">
+          {projek.jenis_pekerjaan}
+        </p>
+        {projek.alamat ? (
+          <p className="text-[13px] text-slate-600 break-words [overflow-wrap:anywhere]">{projek.alamat}</p>
+        ) : null}
+
+        {selesaikan ? (
+          <dl className="mt-3 space-y-1.5 rounded-xl bg-slate-50 p-3 text-sm ring-1 ring-slate-200/70">
+            <div className="flex justify-between gap-3">
+              <dt className="text-slate-600">{tr("Nominal PO", "PO Amount")}</dt>
+              <dd className="font-bold tabular-nums text-slate-900">{formatRupiah(po)}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-slate-600">{tr("Biaya di Dalam Projek", "In-Project Cost")}</dt>
+              <dd className="font-bold tabular-nums text-slate-900">{formatRupiah(biaya)}</dd>
+            </div>
+          </dl>
+        ) : null}
+        {selesaikan && po <= 0 ? (
+          <p className="mt-3 flex items-start gap-1.5 text-[13px] text-amber-700">
+            <AlertCircle size={15} className="mt-0.5 shrink-0" />
+            {tr("Nominal PO projek ini belum tersimpan.", "This project has no saved PO amount yet.")}
+          </p>
+        ) : null}
+
+        <p className="mt-3 text-[13px] leading-snug text-slate-600">
+          {selesaikan
+            ? tr(
+                `Status berubah dari "${projek.status || "-"}" menjadi "Selesai" dan projek masuk arsip. Setelah itu admin divisi tidak bisa menambah biaya lagi, jadi pastikan semua biaya sudah diinput.`,
+                `Status changes from "${projek.status || "-"}" to "Selesai" and the project is archived. Division admins can no longer add costs after that, so make sure all costs are entered.`
+              )
+            : tr(
+                `Status kembali menjadi "${status}" dan projek keluar dari arsip.`,
+                `Status returns to "${status}" and the project leaves the archive.`
+              )}
+        </p>
+        {error ? <p className="mt-3 text-[13px] font-medium text-rose-600">{error}</p> : null}
+
+        <div className="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            autoFocus
+            onClick={onCancel}
+            disabled={saving}
+            className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          >
+            {tr("Batal", "Cancel")}
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={saving}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 ${
+              selesaikan ? "bg-emerald-700 hover:bg-emerald-800" : "bg-slate-700 hover:bg-slate-800"
+            }`}
+          >
+            {saving ? <Loader2 size={15} className="animate-spin" /> : null}
+            {selesaikan ? tr("Ya, selesaikan", "Yes, complete") : tr("Ya, buka lagi", "Yes, reopen")}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
 
 const DEFAULT_DIVISI_BADGE_TONE = "bg-slate-100 text-slate-700 ring-slate-200/80";
 
@@ -808,11 +1018,11 @@ const ProjectCard = ({
   onPoNominalChange,
   onPoKeteranganChange,
   onPoSave,
+  onStatusChange,
   rowStates = [],
   dateLocale,
   tr,
 }) => {
-  const metaLine = [p.karyawan, p.alamat].filter(Boolean).join(" · ");
   const rows = poRows?.length ? poRows : [{ localId: "empty", id: null, nominal: "", keterangan: "" }];
 
   return (
@@ -824,12 +1034,16 @@ const ProjectCard = ({
         >
           {p.jenis_pekerjaan}
         </h3>
-        {metaLine ? (
-          <p
-            className="w-full min-w-0 text-[11px] leading-relaxed text-slate-500 break-words [overflow-wrap:anywhere]"
-            title={metaLine}
-          >
-            {metaLine}
+        {p.karyawan ? (
+          <p className="flex min-w-0 items-start gap-1.5 text-[13px] font-semibold leading-snug text-slate-800">
+            <Users size={14} className="mt-0.5 shrink-0 text-indigo-600" aria-hidden />
+            <span className="min-w-0 break-words [overflow-wrap:anywhere]">{p.karyawan}</span>
+          </p>
+        ) : null}
+        {p.alamat ? (
+          <p className="flex min-w-0 items-start gap-1.5 text-[13px] font-medium leading-snug text-slate-700">
+            <MapPin size={14} className="mt-0.5 shrink-0 text-rose-600" aria-hidden />
+            <span className="min-w-0 break-words [overflow-wrap:anywhere]">{p.alamat}</span>
           </p>
         ) : null}
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] text-slate-500">
@@ -839,7 +1053,9 @@ const ProjectCard = ({
             {formatTanggal(p.start_date, dateLocale)}
           </span>
           {p.status ? (
-            <span className="inline-flex max-w-full shrink-0 items-center rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-700 ring-1 ring-sky-200/80">
+            <span className={`inline-flex max-w-full shrink-0 items-center rounded-md px-2 py-0.5 text-[10px] font-medium ring-1 ${
+              isSelesai(p) ? "bg-emerald-50 text-emerald-700 ring-emerald-200/80" : "bg-sky-50 text-sky-700 ring-sky-200/80"
+            }`}>
               {p.status}
             </span>
           ) : null}
@@ -948,6 +1164,22 @@ const ProjectCard = ({
           valueTitle={po > 0 ? `${margin.toFixed(2)}%` : undefined}
         />
       </footer>
+      {onStatusChange ? (
+        <div className="rounded-b-2xl border-t border-slate-200/80 bg-white p-3">
+          <button
+            type="button"
+            onClick={onStatusChange}
+            className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold transition ${
+              isSelesai(p)
+                ? "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                : "bg-emerald-700 text-white hover:bg-emerald-800"
+            }`}
+          >
+            {isSelesai(p) ? <RotateCcw size={14} /> : <CheckCircle2 size={15} />}
+            {isSelesai(p) ? tr("Buka lagi", "Reopen") : tr("Selesaikan projek", "Complete project")}
+          </button>
+        </div>
+      ) : null}
     </article>
   );
 };

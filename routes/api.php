@@ -499,6 +499,7 @@ Route::middleware(['auth:sanctum', 'active', 'log.activity'])->group(function ()
     Route::get('/dashboard-biaya/laporan', [BiayaLuarProjekController::class, 'index']);
     Route::get('/dashboard-biaya/laporan/export', [BiayaLuarProjekController::class, 'export']);
     Route::patch('/dashboard-biaya/{id}/divisi', [BiayaLuarProjekController::class, 'updateDivisi']);
+    Route::get('/dashboard-biaya/daftar-divisi', [DashboardBiayaController::class, 'daftarDivisi']);
     Route::get('/dashboard-biaya/summary', [DashboardBiayaController::class, 'summary']);
     Route::get('/dashboard-biaya/summary-per-divisi', [DashboardBiayaController::class, 'summaryPerDivisi']);
     Route::post('/dashboard-biaya', [DashboardBiayaController::class, 'store']);

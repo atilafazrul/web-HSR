@@ -3,9 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\DashboardBiaya;
-use App\Models\Divisi;
-use App\Models\ProjekKerja;
-use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -56,7 +53,7 @@ class BiayaLuarProjekController extends Controller
                 'halaman' => $halaman->currentPage(),
                 'jumlah_halaman' => $halaman->lastPage(),
                 'ringkasan' => $this->ringkasan($filter),
-                'daftar_divisi' => $this->daftarDivisi(),
+                'daftar_divisi' => DashboardBiaya::daftarDivisi(),
             ],
         ]);
     }
@@ -66,7 +63,7 @@ class BiayaLuarProjekController extends Controller
         $this->pastikanSuperAdmin($request);
 
         $data = $request->validate([
-            'divisi' => ['required', 'string', Rule::in($this->daftarDivisi())],
+            'divisi' => ['required', 'string', Rule::in(DashboardBiaya::daftarDivisi())],
         ]);
 
         $row = DashboardBiaya::with('creator:id,name')->findOrFail($id);
@@ -202,19 +199,6 @@ class BiayaLuarProjekController extends Controller
                 ->values()
                 ->all(),
         ];
-    }
-
-    private function daftarDivisi(): array
-    {
-        return Divisi::query()->pluck('name')
-            ->concat(ProjekKerja::query()->toBase()->distinct()->pluck('divisi'))
-            ->concat(User::query()->toBase()->distinct()->pluck('divisi'))
-            ->map(fn ($nama) => trim((string) $nama))
-            ->filter()
-            ->unique(fn ($nama) => mb_strtolower($nama))
-            ->sort()
-            ->values()
-            ->all();
     }
 
     private function formatBaris(DashboardBiaya $row): array

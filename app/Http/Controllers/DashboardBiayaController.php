@@ -10,6 +10,7 @@ use App\Services\BiayaNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
@@ -63,8 +64,9 @@ class DashboardBiayaController extends Controller
             $query->where('created_by', $user->id);
         } elseif ($request->filled('user_id')) {
             $query->where('created_by', (int) $request->input('user_id'));
-        } elseif ($request->filled('divisi')) {
-            $query->where('divisi', $request->input('divisi'));
+        } elseif (filled($request->query('divisi'))) {
+            // Hanya dari URL: saat edit, "divisi" di isi permintaan adalah nilai barunya.
+            $query->where('divisi', $request->query('divisi'));
         }
 
         return $query;
@@ -183,9 +185,7 @@ class DashboardBiayaController extends Controller
 
         $rows = $query->get();
 
-        $byDivisi = $rows->groupBy(fn ($row) => trim((string) ($row->divisi ?: 'Tanpa Divisi')));
-
-        $data = $byDivisi->map(function ($items, $divisi) {
+        $perDivisi = fn ($kumpulan) => $kumpulan->groupBy(fn ($row) => trim((string) ($row->divisi ?: 'Tanpa Divisi')))->map(function ($items, $divisi) {
             $sumBy = fn (string $kategori) => (float) $items->where('kategori', $kategori)->sum('nominal');
             $jalan = $sumBy('jalan');
             $pengeluaran = $sumBy('pengeluaran');
@@ -200,12 +200,33 @@ class DashboardBiayaController extends Controller
             ];
         })->values()->sortBy('divisi')->values();
 
+        $data = $perDivisi($rows);
+
+        // Tahun dihitung menurut WIB, sedangkan database menyimpan waktu UTC.
+        $perTahun = $rows->filter(fn ($row) => $row->created_at !== null)
+            ->groupBy(fn ($row) => $row->created_at->copy()->timezone('Asia/Jakarta')->year)
+            ->map(fn ($items, $tahun) => [
+                'tahun' => (int) $tahun,
+                'by_divisi' => $perDivisi($items),
+            ])
+            ->sortByDesc('tahun')
+            ->values();
+
         return response()->json([
             'success' => true,
             'data' => [
                 'by_divisi' => $data,
+                'by_tahun' => $perTahun,
                 'grand_total' => (float) $data->sum('total'),
             ],
+        ]);
+    }
+
+    public function daftarDivisi()
+    {
+        return response()->json([
+            'success' => true,
+            'data' => DashboardBiaya::daftarDivisi(),
         ]);
     }
 
@@ -216,10 +237,13 @@ class DashboardBiayaController extends Controller
             'kategori' => 'required|in:jalan,pengeluaran,reimbursment',
             'nominal' => 'required|numeric|min:0',
             'keterangan' => 'nullable|string|max:2000',
-            'divisi' => 'nullable|string|max:100',
+            'divisi' => ['required', 'string', Rule::in(DashboardBiaya::daftarDivisi())],
             'photos' => 'nullable|array|max:25',
             'photos.*' => 'image|mimes:jpeg,jpg,png,webp|max:5120',
             'photo' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120',
+        ], [
+            'divisi.required' => 'Pilih divisi yang menanggung biaya ini. Muat ulang halaman bila pilihannya belum muncul.',
+            'divisi.in' => 'Divisi yang dipilih tidak dikenal.',
         ]);
 
         try {
@@ -236,11 +260,7 @@ class DashboardBiayaController extends Controller
                 $photoPaths[] = $request->file('photo')->store('dashboard-biaya-photos', 'public');
             }
 
-            $divisi = ($user->role ?? null) === 'super_admin'
-                ? ($request->input('divisi') ?: $user->divisi)
-                : $user->divisi;
-
-            $row = DB::transaction(function () use ($request, $user, $divisi, $photoPaths) {
+            $row = DB::transaction(function () use ($request, $user, $photoPaths) {
                 BiayaDuplicateValidator::assertNoDuplicateDashboardRow(
                     (string) $request->input('kategori'),
                     round((float) $request->input('nominal'), 2),
@@ -252,7 +272,7 @@ class DashboardBiayaController extends Controller
                 );
 
                 return DashboardBiaya::create([
-                    'divisi' => $divisi,
+                    'divisi' => $request->input('divisi'),
                     'kategori' => $request->input('kategori'),
                     'nominal' => $request->input('nominal'),
                     'keterangan' => $request->input('keterangan'),
@@ -290,9 +310,20 @@ class DashboardBiayaController extends Controller
             'lunas_group_id' => 'nullable|string|max:64',
             'keterangan' => 'nullable|string|max:2000',
             'nominal' => 'nullable|numeric|min:0',
+            'divisi' => ['sometimes', 'required', 'string', Rule::in(DashboardBiaya::daftarDivisi())],
             'photos' => 'nullable|array|max:25',
             'photos.*' => 'image|mimes:jpeg,jpg,png,webp|max:5120',
+        ], [
+            'divisi.required' => 'Pilih divisi yang menanggung biaya ini.',
+            'divisi.in' => 'Divisi yang dipilih tidak dikenal.',
         ]);
+
+        if ($row->is_lunas && $request->has('divisi') && ($user->role ?? null) !== 'super_admin') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Biaya sudah lunas: divisi hanya bisa diubah super admin.',
+            ], 403);
+        }
 
         if ($request->has('is_lunas') && ($user->role ?? null) !== 'super_admin') {
             return response()->json([
@@ -330,6 +361,9 @@ class DashboardBiayaController extends Controller
         $payload = ['updated_by' => $user->id ?? null];
         if ($request->has('keterangan')) {
             $payload['keterangan'] = $request->input('keterangan');
+        }
+        if ($request->has('divisi')) {
+            $payload['divisi'] = $request->input('divisi');
         }
         if ($request->has('nominal')) {
             $payload['nominal'] = $request->input('nominal');

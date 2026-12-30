@@ -10,6 +10,9 @@ class DashboardBiaya extends Model
 {
     use HasFactory;
 
+    /** Pilihan divisi untuk biaya bersama seperti listrik, sewa, dan materai */
+    public const DIVISI_UMUM = 'Umum/Kantor';
+
     protected $fillable = [
         'divisi',
         'kategori',
@@ -35,6 +38,25 @@ class DashboardBiaya extends Model
         'updated_at' => 'datetime',
         'photo_paths' => 'array',
     ];
+
+    /**
+     * Divisi yang bisa dipilih sebagai penanggung biaya.
+     *
+     * @return array<int, string>
+     */
+    public static function daftarDivisi(): array
+    {
+        return Divisi::query()->pluck('name')
+            ->concat(ProjekKerja::query()->toBase()->distinct()->pluck('divisi'))
+            ->concat(User::query()->toBase()->distinct()->pluck('divisi'))
+            ->map(fn ($nama) => trim((string) $nama))
+            ->filter(fn ($nama) => $nama !== '' && mb_strtolower($nama) !== mb_strtolower(self::DIVISI_UMUM))
+            ->unique(fn ($nama) => mb_strtolower($nama))
+            ->sort()
+            ->push(self::DIVISI_UMUM)
+            ->values()
+            ->all();
+    }
 
     public function creator(): BelongsTo
     {
